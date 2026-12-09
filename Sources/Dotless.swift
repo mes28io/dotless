@@ -46,29 +46,82 @@ final class Model: ObservableObject {
     nonisolated static let finderURL = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app")
 
     @Published var finderRunning = true
+    /// "Quit Finder" is a mode: while on, Finder is quit again whenever its last window closes.
+    @Published var keepFinderClosed = false
     @Published var dotsHidden = false
     @Published var dockHidden = false
     @Published var busy = false
 
     private let store = UserDefaults.standard
     private var observers: [NSObjectProtocol] = []
+    private var watcher: Timer?
+    private var finderLaunchedAt = Date.distantPast
+    private var emptyTicks = 0
 
     init() {
         refresh()
+        startWatching()
         let nc = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didLaunchApplicationNotification, NSWorkspace.didTerminateApplicationNotification] {
             observers.append(nc.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
                 let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
                 guard app?.bundleIdentifier == Model.finderID else { return }
-                MainActor.assumeIsolated { self?.refresh() }
+                MainActor.assumeIsolated {
+                    if note.name == NSWorkspace.didLaunchApplicationNotification { self?.finderLaunchedAt = Date() }
+                    self?.refresh()
+                }
             })
         }
     }
 
-    var anyOn: Bool { !finderRunning || dotsHidden || dockHidden }
+    var anyOn: Bool { keepFinderClosed || dotsHidden || dockHidden }
+
+    /// Finder's real windows (minimized and other-Space windows count; its thin menu-bar strips don't).
+    nonisolated static func finderWindowCount() -> Int {
+        guard let pid = NSRunningApplication.runningApplications(withBundleIdentifier: finderID).first?.processIdentifier else { return 0 }
+        let list = CGWindowListCopyWindowInfo([.optionAll, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]] ?? []
+        return list.filter { w in
+            guard (w[kCGWindowOwnerPID as String] as? Int32) == pid, (w[kCGWindowLayer as String] as? Int) == 0,
+                  let b = w[kCGWindowBounds as String] as? [String: Any],
+                  let width = (b["Width"] as? NSNumber)?.doubleValue, let height = (b["Height"] as? NSNumber)?.doubleValue else { return false }
+            let onscreen = (w[kCGWindowIsOnscreen as String] as? Bool) ?? false
+            let x = (b["X"] as? NSNumber)?.doubleValue ?? -1
+            // Finder keeps an invisible 500×500 helper window at x = 0 after launch; it isn't a real window.
+            if !onscreen && width == 500 && height == 500 && x == 0 { return false }
+            return width > 120 && height > 120
+        }.count
+    }
+
+    private func startWatching() {
+        watcher = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            MainActor.assumeIsolated { self?.tick() }
+        }
+    }
+
+    private func tick() {
+        // Pick up changes made from the command line or another copy of Dotless.
+        let keep = store.bool(forKey: "keepFinderClosed")
+        if keep != keepFinderClosed { keepFinderClosed = keep }
+        guard keepFinderClosed, !busy, finderRunning, Date().timeIntervalSince(finderLaunchedAt) > 2 else { emptyTicks = 0; return }
+        emptyTicks = Model.finderWindowCount() == 0 ? emptyTicks + 1 : 0
+        if emptyTicks >= 2 { emptyTicks = 0; _ = work { await Model.quitFinder() } }
+    }
+
+    nonisolated static func quitFinder() async {
+        // Adds "Quit Finder" (⌘Q) to Finder's menu and lets it quit cleanly, so the Dock won't relaunch it.
+        if Prefs.bool("QuitMenuItem", finder) != true { Prefs.write(finder, "QuitMenuItem", bool: true) }
+        for app in NSRunningApplication.runningApplications(withBundleIdentifier: finderID) { app.terminate() }
+        for _ in 0..<30 where !NSRunningApplication.runningApplications(withBundleIdentifier: finderID).isEmpty {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        if !NSRunningApplication.runningApplications(withBundleIdentifier: finderID).isEmpty {
+            Prefs.run("/usr/bin/osascript", ["-e", "tell application \"Finder\" to quit"])
+        }
+    }
 
     func refresh() {
         finderRunning = !NSRunningApplication.runningApplications(withBundleIdentifier: Self.finderID).isEmpty
+        keepFinderClosed = store.bool(forKey: "keepFinderClosed")
         dotsHidden = Prefs.bool("show-process-indicators", Self.dock) == false
         dockHidden = Prefs.bool("autohide", Self.dock) == true && (Prefs.double("autohide-delay", Self.dock) ?? 0) >= 100
     }
@@ -90,21 +143,12 @@ final class Model: ObservableObject {
     // MARK: Finder
 
     @discardableResult func setFinderClosed(_ closed: Bool) -> Task<Void, Never> {
+        store.set(closed, forKey: "keepFinderClosed")
+        keepFinderClosed = closed
         return work {
             if closed {
-                // Adds "Quit Finder" (⌘Q) to Finder's menu and lets it quit cleanly, so the Dock won't relaunch it.
-                if Prefs.bool("QuitMenuItem", Self.finder) != true {
-                    await MainActor.run { self.remember(Self.finder, "QuitMenuItem") }
-                    Prefs.write(Self.finder, "QuitMenuItem", bool: true)
-                }
-                for app in NSRunningApplication.runningApplications(withBundleIdentifier: Self.finderID) { app.terminate() }
-                for _ in 0..<30 where !NSRunningApplication.runningApplications(withBundleIdentifier: Self.finderID).isEmpty {
-                    try? await Task.sleep(for: .milliseconds(100))
-                }
-                // Older Finder builds only honour a quit Apple event once QuitMenuItem is set.
-                if !NSRunningApplication.runningApplications(withBundleIdentifier: Self.finderID).isEmpty {
-                    Prefs.run("/usr/bin/osascript", ["-e", "tell application \"Finder\" to quit"])
-                }
+                await MainActor.run { self.remember(Self.finder, "QuitMenuItem") }
+                await Model.quitFinder()
             } else {
                 let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = false
                 _ = try? await NSWorkspace.shared.openApplication(at: Self.finderURL, configuration: cfg)
@@ -141,6 +185,7 @@ final class Model: ObservableObject {
     @discardableResult func restoreAll() -> Task<Void, Never> {
         return work {
             await MainActor.run {
+                self.store.set(false, forKey: "keepFinderClosed")
                 for k in ["show-process-indicators", "autohide", "autohide-delay"] { self.putBack(Self.dock, k) }
                 self.putBack(Self.finder, "QuitMenuItem")
             }
@@ -230,7 +275,7 @@ struct QuitButton: View {
 struct Panel: View {
     @EnvironmentObject var m: Model
     var quitArmed = false
-    private var activeCount: Int { [!m.finderRunning, m.dotsHidden, m.dockHidden].filter { $0 }.count }
+    private var activeCount: Int { [m.keepFinderClosed, m.dotsHidden, m.dockHidden].filter { $0 }.count }
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
@@ -251,8 +296,8 @@ struct Panel: View {
 
             VStack(spacing: 0) {
                 ToggleRow(icon: "face.smiling", title: "Quit Finder",
-                          detail: m.finderRunning ? "Also hides desktop icons" : "Reopen it from the Dock",
-                          on: Binding(get: { !m.finderRunning }, set: { m.setFinderClosed($0) }))
+                          detail: !m.keepFinderClosed ? "Also hides desktop icons" : (m.finderRunning ? "Quits again when you close it" : "Reopen it from the Dock"),
+                          on: Binding(get: { m.keepFinderClosed }, set: { m.setFinderClosed($0) }))
                 Divider().padding(.leading, 46)
                 ToggleRow(icon: "circle.dotted", title: "Hide running dots", detail: "Under every app in the Dock",
                           on: Binding(get: { m.dotsHidden }, set: { m.setDotsHidden($0) }))
@@ -301,7 +346,7 @@ enum Entry {
                 case "restore": await m.restoreAll().value
                 case "preview":
                     if args.contains("dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
-                    if args.contains("on") { m.finderRunning = false; m.dotsHidden = true }
+                    if args.contains("on") { m.keepFinderClosed = true; m.finderRunning = false; m.dotsHidden = true }
                     let host = NSHostingView(rootView: Panel(quitArmed: args.contains("armed")).environmentObject(m))
                     let size = host.fittingSize
                     let fx = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))

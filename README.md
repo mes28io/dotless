@@ -18,7 +18,7 @@ macOS 13 or later, Apple Silicon and Intel.
 
 | Switch | What changes |
 |---|---|
-| **Quit Finder** | Finder quits cleanly, so its Dock dot is gone. Desktop icons hide while it's closed. Click Finder in the Dock to bring it back. |
+| **Quit Finder** | Finder quits, so its Dock dot is gone. Open it from the Dock when you need it; close its window and it quits again. Desktop icons hide while it's closed. |
 | **Hide running dots** | No indicator dots under any app in the Dock. |
 | **Hide the Dock** | The Dock stays hidden until you switch it off. Open apps with Spotlight (⌘Space). |
 | **Restore defaults** | Puts back exactly the settings you had before Dotless touched them. |
