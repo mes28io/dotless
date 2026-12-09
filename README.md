@@ -18,8 +18,8 @@ macOS 13 or later, Apple Silicon and Intel.
 
 | Switch | What changes |
 |---|---|
-| **Quit Finder** | Finder quits, so its Dock dot is gone. Open it from the Dock when you need it; close its window and it quits again. Desktop icons hide while it's closed. |
-| **Hide running dots** | No indicator dots under any app in the Dock. |
+| **Hide the dots** | No running dots under any app, Finder's included. Finder stays open, so it opens instantly. (macOS can only hide every app's dot, not just one.) |
+| **Quit Finder** | Finder actually quits: its dot and your desktop icons go. Click Finder in the Dock and it opens on your screen; close its window and it quits again. Opening takes about a second, since Finder starts from scratch. |
 | **Hide the Dock** | The Dock stays hidden until you switch it off. Open apps with Spotlight (⌘Space). |
 | **Open at login** | On by default, so Dotless keeps working after a restart. |
 | **Run in background** | Hides the menu bar icon; Dotless keeps working. Open Dotless again (Spotlight → "Dotless") to bring the icon back. |
