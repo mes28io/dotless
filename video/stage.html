@@ -1,0 +1,234 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Dotless</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=block">
+<style>
+  :root { --accent: #0A7CFF; --paper: #F4F1EC; --ink: #1A1816; --ink2: #5E5850; --ink3: #9C958C; --hair: rgba(26,24,22,.14); }
+  html, body { margin: 0; width: 1080px; height: 1080px; overflow: hidden; background: var(--paper); }
+  body { font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: var(--ink); }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); }
+  .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
+  #tl { position: absolute; left: 72px; top: 66px; } #tl b { color: var(--ink); font-weight: 500; }
+  #head { position: absolute; left: 70px; top: 104px; font-size: 84px; line-height: .98; letter-spacing: -1.8px; }
+  #head i { color: var(--accent); }
+  #step { position: absolute; right: 72px; top: 66px; text-align: right; }
+  #step b { color: var(--ink); font-weight: 500; }
+
+  /* the "screen" */
+  #screen { position: absolute; left: 72px; top: 330px; width: 936px; height: 640px; border-radius: 22px; overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(26,24,22,.08), 0 50px 90px -40px rgba(40,30,20,.45); }
+  #wall { position: absolute; inset: 0; background:
+      radial-gradient(120% 90% at 15% 10%, #FFD9B8 0%, rgba(255,217,184,0) 55%),
+      radial-gradient(90% 80% at 90% 20%, #C9D8FF 0%, rgba(201,216,255,0) 60%),
+      radial-gradient(120% 100% at 60% 110%, #8E7BE8 0%, rgba(142,123,232,0) 60%),
+      linear-gradient(160deg, #F7C6C9 0%, #B9B2F0 55%, #7D8EE8 100%); }
+  #bar { position: absolute; left: 0; right: 0; top: 0; height: 32px; background: rgba(255,255,255,.38); backdrop-filter: blur(20px);
+    display: flex; align-items: center; padding: 0 16px; gap: 20px; font-size: 13.5px; font-weight: 500; color: #1b1b1f; }
+  #bar .r { margin-left: auto; display: flex; gap: 18px; align-items: center; }
+  #mbicon { width: 26px; height: 22px; border-radius: 5px; display: grid; place-items: center; }
+  #mbicon svg { width: 16px; height: 16px; }
+
+  /* desktop icons (hide when Finder quits) */
+  #desk { position: absolute; right: 26px; top: 58px; display: flex; flex-direction: column; gap: 18px; align-items: center; }
+  #desk .di { width: 74px; text-align: center; font-size: 11.5px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); font-weight: 500; }
+  #desk .di i { display: block; width: 52px; height: 52px; margin: 0 auto 5px; border-radius: 8px; }
+
+  /* dock */
+  #dock { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); height: 78px; padding: 0 10px; border-radius: 24px;
+    background: rgba(255,255,255,.34); backdrop-filter: blur(24px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 10px 30px rgba(40,20,80,.18);
+    display: flex; align-items: center; gap: 10px; }
+  .app { position: relative; width: 60px; height: 60px; }
+  .app .ic { width: 60px; height: 60px; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 8px rgba(0,0,0,.18); }
+  .app .dot { position: absolute; left: 50%; bottom: -10px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: rgba(20,20,30,.75); }
+  .sep { width: 1px; height: 52px; background: rgba(0,0,0,.14); margin: 0 2px; }
+
+  /* the real panel, in HTML */
+  #panel { position: absolute; top: 40px; width: 300px; padding: 8px 8px 6px; border-radius: 12px; background: rgba(240,236,234,.86);
+    backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 18px 50px rgba(30,20,60,.28); transform-origin: 85% 0; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; color: #1d1d1f; }
+  #panel .hd { display: flex; align-items: center; height: 28px; padding: 0 4px; font-size: 13px; font-weight: 600; }
+  #panel .badge { margin-left: auto; height: 18px; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 500; display: grid; place-items: center; }
+  #panel .card { margin-top: 6px; border-radius: 10px; background: rgba(0,0,0,.045); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  #panel .row { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 10px; position: relative; }
+  #panel .row + .row::before { content: ""; position: absolute; left: 46px; right: 0; top: 0; height: 1px; background: rgba(0,0,0,.08); }
+  #panel .ti { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; }
+  #panel .ti svg { width: 15px; height: 15px; }
+  #panel .t { font-size: 13px; font-weight: 500; } #panel .s { font-size: 11px; color: rgba(0,0,0,.5); margin-top: 1px; }
+  #panel .sw { margin-left: auto; width: 32px; height: 18px; border-radius: 9px; position: relative; }
+  #panel .sw i { position: absolute; top: 1px; width: 16px; height: 16px; border-radius: 8px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+  #panel .login { display: flex; align-items: center; height: 34px; padding: 0 10px; font-size: 12px; }
+  #panel .foot { display: flex; justify-content: space-between; border-top: 1px solid rgba(0,0,0,.09); margin: 0 4px; padding: 6px 5px 0; font-size: 12px; height: 30px; align-items: center; }
+
+  #zoom { position: absolute; left: 44px; top: 300px; padding: 26px 30px 34px; border-radius: 28px; background: rgba(255,255,255,.42);
+    backdrop-filter: blur(24px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 24px 60px -20px rgba(40,20,80,.45); transform-origin: 50% 100%; }
+  #zoom .row { display: flex; gap: 22px; }
+  #zoom .app { width: 104px; height: 104px; } #zoom .app .ic { width: 104px; height: 104px; border-radius: 24px; }
+  #zoom .app .dot { width: 9px; height: 9px; margin-left: -4.5px; bottom: -20px; border-radius: 5px; }
+  #zoom .ic svg, .app .ic svg { width: 100%; height: 100%; display: block; }
+  #zoom .lbl { position: absolute; left: 30px; top: -30px; font-family: "Geist Mono", monospace; font-size: 12px; letter-spacing: .14em; color: rgba(40,28,90,.62); text-transform: uppercase; }
+  #cursor { position: absolute; left: 0; top: 0; width: 30px; height: 30px; z-index: 100; transform-origin: 5px 3px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+  #ripple { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 18px; border: 2px solid rgba(255,255,255,.9); z-index: 99; opacity: 0; }
+
+  #end { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
+  #end > * { position: absolute; }
+  #end h1 { left: 68px; top: 300px; margin: 0; font-size: 150px; line-height: .92; letter-spacing: -4px; }
+  #end h1 i { color: var(--accent); }
+  #end p { left: 72px; top: 600px; margin: 0; font-size: 26px; line-height: 1.4; color: var(--ink2); letter-spacing: -.2px; width: 820px; }
+  #end .cmd { left: 72px; top: 700px; font-family: "Geist Mono", monospace; font-size: 17.5px; color: var(--ink); padding: 22px 24px; border-radius: 14px;
+    box-shadow: inset 0 0 0 1.5px rgba(26,24,22,.18); background: rgba(255,255,255,.55); white-space: nowrap; letter-spacing: -.3px; }
+  #end .cmd span { color: var(--ink3); margin-right: 12px; }
+  #end .f1 { left: 72px; top: 980px; } #end .f2 { right: 72px; top: 980px; } #end .f2 b { color: var(--ink); font-weight: 500; }
+</style></head>
+<body>
+<div id="tl" class="mono">Free Mac app &nbsp;—&nbsp; <b>Dotless</b></div>
+<div id="step" class="mono"></div>
+<div id="head" class="serif">That dot under Finder?<br><i>Gone.</i></div>
+
+<div id="screen">
+  <div id="wall"></div>
+  <div id="bar"><svg width="14" height="16" viewBox="0 0 24 24"><path fill="#1b1b1f" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4zM13.9 4.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>
+    <span style="font-weight:700" id="front">Finder</span><span>File</span><span>Edit</span><span>View</span><span>Go</span>
+    <div class="r"><div id="mbicon"><svg viewBox="0 0 24 24" id="mbsvg"></svg></div><span>Wed 9 Dec&nbsp; 12:00</span></div></div>
+  <div id="desk"><div class="di"><i style="background:linear-gradient(#7FB2FF,#3E7BF0)"></i>Projects</div><div class="di"><i style="background:linear-gradient(#FFFFFF,#E9E6F2)"></i>notes.md</div><div class="di"><i style="background:linear-gradient(#FFD27A,#F29B38)"></i>Screenshot</div></div>
+  <div id="dock"></div>
+  <div id="zoom"><div class="lbl">Your Dock, up close</div><div class="row" id="zrow"></div></div>
+  <div id="panel"></div>
+  <div id="ripple"></div>
+  <svg id="cursor" viewBox="0 0 40 40"><path d="M7 4 L7 31 L13.5 25 L18 35 L22.5 33 L18 23.5 L27 23.5 Z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+</div>
+
+<div id="end"><h1 class="serif">Dotless.<br><i>Lose the dot.</i></h1>
+  <p>Quit Finder, hide the dots, hide the Dock.<br>A tiny free menu bar app for macOS.</p>
+  <div class="cmd"><span>$</span>curl -fsSL https://raw.githubusercontent.com/mes28io/dotless/main/install.sh | sh</div>
+  <div class="mono f1">Free &nbsp;·&nbsp; Open source &nbsp;·&nbsp; macOS 13+</div><div class="mono f2"><b>github.com/mes28io/dotless</b></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const eo = t => 1 - Math.pow(1 - t, 3);
+const back = t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+
+// ---- dock apps (original, generic icons) ----
+const APPS = [
+  { id: 'finder', dot: 1, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1E8BFF"/><path d="M30 0h30v60H34c-2-8-4-18-4-30S30 6 30 0z" fill="#D8ECFF"/>
+      <circle cx="19" cy="23" r="2.6" fill="#0B2A55"/><circle cx="41" cy="23" r="2.6" fill="#0B2A55"/><path d="M14 38c9 8 23 8 32 0" fill="none" stroke="#0B2A55" stroke-width="3" stroke-linecap="round"/></svg>` },
+  { id: 'web', dot: 1, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fff"/><circle cx="30" cy="30" r="21" fill="#2F8CFF"/><circle cx="30" cy="30" r="17" fill="#fff" opacity=".18"/><path d="m30 13 5 17-5 17-5-17z" fill="#fff"/><path d="m30 13 5 17H25z" fill="#FF4B4B"/></svg>` },
+  { id: 'notes', dot: 0, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#FFF8E1"/><rect width="60" height="16" fill="#FFC83D"/><g stroke="#E6DCC0" stroke-width="2"><path d="M10 28h40M10 37h40M10 46h28"/></g></svg>` },
+  { id: 'music', dot: 1, svg: `<svg viewBox="0 0 60 60"><defs><linearGradient id="mu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6A7D"/><stop offset="1" stop-color="#F0244B"/></linearGradient></defs><rect width="60" height="60" fill="url(#mu)"/><path d="M25 40V18l16-4v22" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><circle cx="21" cy="40" r="5" fill="#fff"/><circle cx="37" cy="36" r="5" fill="#fff"/></svg>` },
+  { id: 'term', dot: 1, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1C1C1E"/><path d="m15 22 9 8-9 8" fill="none" stroke="#7CFFB2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 39h15" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>` },
+  { id: 'sep' },
+  { id: 'trash', dot: 0, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#E9E9EE"/><path d="M17 20h26l-2.5 28h-21z" fill="#fff" stroke="#B7B7C0" stroke-width="2"/><path d="M14 20h32" stroke="#9C9CA6" stroke-width="3" stroke-linecap="round"/></svg>` },
+];
+$('dock').innerHTML = APPS.map(a => a.id === 'sep' ? '<div class="sep"></div>' :
+  `<div class="app" id="a-${a.id}"><div class="ic">${a.svg}</div>${a.dot ? '<div class="dot"></div>' : ''}</div>`).join('');
+
+const Z = ['finder', 'web', 'music', 'term'];
+$('zrow').innerHTML = Z.map(id => { const a = APPS.find(x => x.id === id); return `<div class="app" id="z-${id}"><div class="ic">${a.svg.replace('id="mu"', 'id="mu2"').replace('url(#mu)', 'url(#mu2)')}</div><div class="dot"></div></div>`; }).join('');
+
+// ---- panel (mirrors the real one) ----
+const ICON = {
+  face: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="10" r="1.1" fill="currentColor"/><circle cx="15" cy="10" r="1.1" fill="currentColor"/><path d="M8.5 14.2c2 2 5 2 7 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
+  dots: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="1.4 2.6" stroke-linecap="round"/>',
+  dock: '<rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7 15.5h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+};
+const ROWS = [['face', 'Quit Finder', 'Also hides desktop icons', 'Reopen it from the Dock'], ['dots', 'Hide running dots', 'Under every app in the Dock'], ['dock', 'Hide the Dock', 'Until you switch it off']];
+$('panel').innerHTML = `<div class="hd">Dotless<div class="badge" id="badge"></div></div>
+  <div class="card">${ROWS.map((r, i) => `<div class="row"><div class="ti" id="ti${i}"><svg viewBox="0 0 24 24">${ICON[r[0]]}</svg></div>
+    <div><div class="t">${r[1]}</div><div class="s" id="s${i}">${r[2]}</div></div><div class="sw" id="sw${i}"><i></i></div></div>`).join('')}</div>
+  <div class="login">Open at login<div class="sw" style="margin-left:auto;background:#0A7CFF"><i style="left:15px"></i></div></div>
+  <div class="foot"><span>Run in background</span><span>Quit</span></div>`;
+$('mbsvg').innerHTML = ICON.dots;
+
+const SCREEN_W = 936;
+const PANEL_X = SCREEN_W - 300 - 120;
+$('panel').style.left = PANEL_X + 'px';
+// switch centers inside the screen
+const SW = i => ({ x: PANEL_X + 8 + 300 - 16 - 18 - 16 + 16, y: 40 + 8 + 28 + 6 + 24 + i * 48 });
+const MB = { x: SCREEN_W - 16 - 115 - 18 - 13, y: 16 };
+
+// ---- timeline ----
+const T = { open: 1.4, s0: 2.6, s1: 4.4, s2: 6.0, close: 7.4, end: 8.6 };
+window.TOTAL = 12.4;
+
+function swState(i, on) {
+  const sw = $('sw' + i), ti = $('ti' + i);
+  sw.style.background = on > .5 ? '#0A7CFF' : `rgba(0,0,0,${.12})`;
+  sw.firstChild.style.left = lerp(1, 15, on) + 'px';
+  ti.style.background = on > .5 ? 'linear-gradient(#2E95FF,#0A6CE8)' : 'rgba(0,0,0,.08)';
+  ti.style.color = on > .5 ? '#fff' : 'rgba(0,0,0,.5)';
+}
+
+window.render = function (t) {
+  const ip = eo(seg(t, 0, .7));
+  $('head').style.opacity = ip; $('head').style.transform = `translateY(${lerp(14, 0, ip)}px)`;
+  $('screen').style.opacity = ip; $('screen').style.transform = `translateY(${lerp(24, 0, ip)}px)`;
+
+  // panel open/close
+  const po = back(seg(t, T.open, T.open + .32)), pc = seg(t, T.close, T.close + .2);
+  const pv = t < T.close ? po : 1 - pc;
+  $('panel').style.opacity = clamp(t < T.close ? seg(t, T.open, T.open + .12) : 1 - pc);
+  $('panel').style.transform = `scale(${lerp(.94, 1, clamp(pv))}) translateY(${lerp(-6, 0, clamp(pv))}px)`;
+  $('mbicon').style.background = t >= T.open && t < T.close + .1 ? 'rgba(0,0,0,.12)' : 'transparent';
+
+  // switches
+  const on = [eo(seg(t, T.s0, T.s0 + .18)), eo(seg(t, T.s1, T.s1 + .18)), eo(seg(t, T.s2, T.s2 + .18))];
+  on.forEach((v, i) => swState(i, v));
+  const n = on.filter(v => v > .5).length;
+  $('badge').textContent = n ? n + ' on' : 'Default';
+  $('badge').style.background = n ? 'linear-gradient(#2E95FF,#0A6CE8)' : 'rgba(0,0,0,.07)';
+  $('badge').style.color = n ? '#fff' : 'rgba(0,0,0,.5)';
+  $('s0').textContent = on[0] > .5 ? ROWS[0][3] : ROWS[0][2];
+
+  // effects: Finder quits → its dot pops away, desktop icons fade, menu bar title changes
+  const fq = seg(t, T.s0 + .25, T.s0 + .6);
+  for (const sel of ['#a-finder .dot', '#z-finder .dot']) { const d = document.querySelector(sel); d.style.transform = `scale(${1 - eo(fq)})`; d.style.opacity = 1 - fq; }
+  $('desk').style.opacity = 1 - eo(seg(t, T.s0 + .2, T.s0 + .55));
+  $('front').textContent = t < T.s0 + .3 ? 'Finder' : 'Dotless';
+  // all dots
+  ['web', 'music', 'term'].forEach((id, k) => {
+    const q = seg(t, T.s1 + .25 + k * .07, T.s1 + .5 + k * .07);
+    for (const sel of [`#a-${id} .dot`, `#z-${id} .dot`]) { const d = document.querySelector(sel); if (!d) continue; d.style.transform = `scale(${1 - eo(q)})`; d.style.opacity = 1 - q; }
+  });
+  // zoom card: in before step 1, out before step 3
+  const zi = back(seg(t, T.s0 - .9, T.s0 - .5)), zo = seg(t, T.s2 - .35, T.s2 - .05);
+  $('zoom').style.opacity = clamp(seg(t, T.s0 - .9, T.s0 - .7)) * (1 - zo);
+  $('zoom').style.transform = `scale(${lerp(.9, 1, clamp(zi)) * lerp(1, .95, zo)})`;
+  // dock slides away
+  const dk = ease(seg(t, T.s2 + .25, T.s2 + .75));
+  $('dock').style.transform = `translateX(-50%) translateY(${dk * 120}px)`;
+
+  // cursor path
+  const P = [ [0, { x: 560, y: 380 }], [T.open - .5, { x: 560, y: 380 }], [T.open - .05, MB], [T.s0 - .45, MB], [T.s0 - .05, SW(0)], [T.s1 - .5, SW(0)],
+    [T.s1 - .05, SW(1)], [T.s2 - .5, SW(1)], [T.s2 - .05, SW(2)], [T.close - .5, SW(2)], [T.close - .05, { x: 330, y: 300 }], [99, { x: 330, y: 300 }] ];
+  let k = 0; while (k < P.length - 2 && t > P[k + 1][0]) k++;
+  const a = ease(seg(t, P[k][0], P[k + 1][0]));
+  const cx = lerp(P[k][1].x, P[k + 1][1].x, a), cy = lerp(P[k][1].y, P[k + 1][1].y, a);
+  const clicks = [T.open, T.s0, T.s1, T.s2, T.close];
+  let press = 0, rip = null;
+  for (const c of clicks) { const d = t - c; if (d > -.06 && d < .1) press = 1; if (d >= 0 && d < .45) rip = d / .45; }
+  $('cursor').style.transform = `translate(${cx - 5}px, ${cy - 3}px) scale(${press ? .86 : 1})`;
+  $('cursor').style.opacity = ip;
+  const r = $('ripple');
+  if (rip !== null) { r.style.opacity = (1 - rip) * .9; r.style.left = cx + 'px'; r.style.top = cy + 'px'; r.style.transform = `scale(${lerp(.4, 1.5, eo(rip))})`; } else r.style.opacity = 0;
+
+  // step label
+  const steps = [[T.s0, '01', 'Quit Finder'], [T.s1, '02', 'Hide running dots'], [T.s2, '03', 'Hide the Dock']];
+  let st = null; for (const s of steps) if (t >= s[0] - .4) st = s;
+  $('step').innerHTML = st ? `<b>${st[1]}</b> / 03 &nbsp; ${st[2]}` : '';
+
+  // end card
+  const o = seg(t, T.end, T.end + .55);
+  $('end').style.opacity = o;
+  [...$('end').children].forEach((c, i) => { const q = eo(seg(t, T.end + .15 + i * .09, T.end + .85 + i * .09)); c.style.opacity = q; c.style.transform = `translateY(${lerp(14, 0, q)}px)`; });
+  return true;
+};
+
+(async () => {
+  await Promise.all(['400 84px "Instrument Serif"', 'italic 400 84px "Instrument Serif"', '400 20px Geist', '400 14px "Geist Mono"'].map(f => document.fonts.load(f).catch(() => {})));
+  await document.fonts.ready;
+  render(0); window.READY = true;
+})();
+</script>
+</body></html>
