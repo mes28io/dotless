@@ -18,4 +18,4 @@ xattr -dr com.apple.quarantine "$DEST/Dotless.app" 2>/dev/null || true
 
 echo "→ Installed to $DEST/Dotless.app"
 open "$DEST/Dotless.app" 2>/dev/null || { sleep 1; open "$DEST/Dotless.app"; }
-echo "✓ Dotless is in your menu bar. Restore defaults any time from its panel."
+echo "✓ Dotless is in your menu bar. Turning a switch off puts that setting back."
