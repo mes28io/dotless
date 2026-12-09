@@ -97,7 +97,7 @@ final class Model: ObservableObject {
     }
 
     private func startWatching() {
-        watcher = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+        watcher = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
         }
     }
@@ -111,20 +111,19 @@ final class Model: ObservableObject {
         if windows > 0 { sawWindow = true; emptyTicks = 0; return }
         if !sawWindow {
             // You opened Finder (e.g. from the Dock) but it came up without a window: give it one.
-            if !openedWindow && Date().timeIntervalSince(finderLaunchedAt) > 0.8 { openedWindow = true; Model.openFinderWindow() }
+            if !openedWindow && Date().timeIntervalSince(finderLaunchedAt) > 0.5 { openedWindow = true; Model.openFinderWindow() }
             return
         }
         // Its last window closed: quit it again so the dot goes away.
         emptyTicks += 1
-        if emptyTicks >= 2 { emptyTicks = 0; sawWindow = false; _ = work { await Model.quitFinder() } }
+        if emptyTicks >= 1 { emptyTicks = 0; sawWindow = false; _ = work { await Model.quitFinder() } }
     }
 
-    /// Opens a Finder window at the user's "New Finder windows show" location (home folder by default).
+    /// Sends Finder the same "reopen" a Dock click sends, so it opens its own new window
+    /// (its usual location and animation).
     static func openFinderWindow() {
-        var url = FileManager.default.homeDirectoryForCurrentUser
-        if let s = Prefs.value("NewWindowTargetPath", finder) as? String, let u = URL(string: s), u.isFileURL,
-           FileManager.default.fileExists(atPath: u.path) { url = u }
-        NSWorkspace.shared.open(url)
+        let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = true
+        NSWorkspace.shared.openApplication(at: finderURL, configuration: cfg)
     }
 
     nonisolated static func quitFinder() async {
