@@ -6,6 +6,13 @@ import ServiceManagement
 
 // MARK: - Preferences of other apps (read via CFPreferences, written via /usr/bin/defaults)
 
+func dbg(_ m: String) {
+    guard UserDefaults.standard.bool(forKey: "debugLog") else { return }
+    let line = String(format: "%.3f ", Date().timeIntervalSince1970) + m + "\n"
+    if let h = FileHandle(forWritingAtPath: "/tmp/dotless.log") { h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); try? h.close() }
+    else { FileManager.default.createFile(atPath: "/tmp/dotless.log", contents: line.data(using: .utf8)) }
+}
+
 enum Prefs {
     static func value(_ key: String, _ domain: String) -> Any? {
         CFPreferencesAppSynchronize(domain as CFString)
@@ -67,6 +74,7 @@ final class Model: ObservableObject {
     private var sawWindow = true       // a real Finder window has been open since Finder launched (true at start: treat as "closed")
     private var openedWindow = false   // Dotless already opened one for this launch
     private var finderReadyAt: Date?    // when Finder finished launching
+    private var finderPID: pid_t = NSRunningApplication.runningApplications(withBundleIdentifier: "com.apple.finder").first?.processIdentifier ?? 0
 
     init() {
         refresh()
@@ -77,10 +85,8 @@ final class Model: ObservableObject {
                 let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
                 guard app?.bundleIdentifier == Model.finderID else { return }
                 MainActor.assumeIsolated {
-                    if note.name == NSWorkspace.didLaunchApplicationNotification {
-                        self?.finderLaunchedAt = Date(); self?.sawWindow = false; self?.openedWindow = false; self?.finderReadyAt = nil
-                        self?.giveFinderAWindowSoon()
-                    }
+                    dbg("notify \(note.name.rawValue)")
+                    if note.name == NSWorkspace.didLaunchApplicationNotification, let app { self?.noticeLaunch(app) }
                     self?.refresh()
                 }
             })
@@ -105,11 +111,20 @@ final class Model: ObservableObject {
         }.count
     }
 
+    /// A Finder process we haven't seen before: start fresh for it (whichever of the notification or the timer sees it first).
+    private func noticeLaunch(_ app: NSRunningApplication) {
+        guard app.processIdentifier != finderPID else { return }
+        finderPID = app.processIdentifier
+        dbg("new finder pid \(finderPID)")
+        finderLaunchedAt = Date(); sawWindow = false; openedWindow = false; finderReadyAt = nil; emptyTicks = 0
+        giveFinderAWindowSoon()
+    }
+
     /// Finder relaunched from the Dock comes up without a window (you'd have to click twice). Open one right away.
     private func giveFinderAWindowSoon() {
         guard store.bool(forKey: "keepFinderClosed") else { return }
         Task { @MainActor in
-            try? await Task.sleep(for: .milliseconds(120))
+            try? await Task.sleep(for: .milliseconds(60))
             guard !self.openedWindow, !self.sawWindow, Model.finderWindowCount() == 0 else { return }
             self.openedWindow = true
             Model.openFinderWindow()
@@ -128,6 +143,7 @@ final class Model: ObservableObject {
         if keep != keepFinderClosed { keepFinderClosed = keep }
         let app = NSRunningApplication.runningApplications(withBundleIdentifier: Self.finderID).first
         guard keepFinderClosed, !busy, let app else { emptyTicks = 0; return }
+        noticeLaunch(app)
         if finderReadyAt == nil && app.isFinishedLaunching { finderReadyAt = Date() }
         let windows = Model.finderWindowCount()
         if windows > 0 { sawWindow = true; emptyTicks = 0; return }
@@ -164,7 +180,9 @@ final class Model: ObservableObject {
         end tell
         """
         var err: NSDictionary?
+        dbg("script start")
         NSAppleScript(source: src)?.executeAndReturnError(&err)
+        dbg("script end err=\(err != nil)")
         if err != nil {
             let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = true
             NSWorkspace.shared.openApplication(at: finderURL, configuration: cfg)
