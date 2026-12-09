@@ -21,7 +21,7 @@ cat > "$APP/Contents/Info.plist" <<PL
   <key>CFBundleVersion</key><string>1</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>LSUIElement</key><true/>
-  <key>NSAppleEventsUsageDescription</key><string>Dotless asks Finder to quit when you turn on "Quit Finder".</string>
+  <key>NSAppleEventsUsageDescription</key><string>Dotless opens Finder windows on the screen you are using when "Quit Finder" is on.</string>
 </dict></plist>
 PL
 codesign --force --deep -s - "$APP"

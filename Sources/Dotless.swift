@@ -144,11 +144,31 @@ final class Model: ObservableObject {
         if emptyTicks >= 1 { emptyTicks = 0; sawWindow = false; _ = work { await Model.quitFinder() } }
     }
 
-    /// Sends Finder the same "reopen" a Dock click sends, so it opens its own new window
-    /// (its usual location and animation).
+    /// Opens a Finder window on the screen you're using (where the mouse is), in front.
+    /// Uses Finder scripting (asks once: "Dotless wants to control Finder"); falls back to a plain reopen.
     static func openFinderWindow() {
-        let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = true
-        NSWorkspace.shared.openApplication(at: finderURL, configuration: cfg)
+        let mouse = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
+        var bounds = ""
+        if let screen, let top = NSScreen.screens.first?.frame.maxY {
+            let v = screen.visibleFrame
+            let w = min(920, v.width - 80), h = min(560, v.height - 80)
+            let x = v.midX - w / 2, yTop = top - v.midY - h / 2   // Finder uses top-left origin
+            bounds = "set bounds of front Finder window to {\(Int(x)), \(Int(yTop)), \(Int(x + w)), \(Int(yTop + h))}"
+        }
+        let src = """
+        tell application "Finder"
+            if (count of Finder windows) = 0 then make new Finder window
+            \(bounds)
+            activate
+        end tell
+        """
+        var err: NSDictionary?
+        NSAppleScript(source: src)?.executeAndReturnError(&err)
+        if err != nil {
+            let cfg = NSWorkspace.OpenConfiguration(); cfg.activates = true
+            NSWorkspace.shared.openApplication(at: finderURL, configuration: cfg)
+        }
     }
 
     nonisolated static func quitFinder() async {
