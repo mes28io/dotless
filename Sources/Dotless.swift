@@ -57,6 +57,8 @@ final class Model: ObservableObject {
     private var watcher: Timer?
     private var finderLaunchedAt = Date.distantPast
     private var emptyTicks = 0
+    private var sawWindow = true       // a real Finder window has been open since Finder launched (true at start: treat as "closed")
+    private var openedWindow = false   // Dotless already opened one for this launch
 
     init() {
         refresh()
@@ -67,7 +69,9 @@ final class Model: ObservableObject {
                 let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
                 guard app?.bundleIdentifier == Model.finderID else { return }
                 MainActor.assumeIsolated {
-                    if note.name == NSWorkspace.didLaunchApplicationNotification { self?.finderLaunchedAt = Date() }
+                    if note.name == NSWorkspace.didLaunchApplicationNotification {
+                        self?.finderLaunchedAt = Date(); self?.sawWindow = false; self?.openedWindow = false
+                    }
                     self?.refresh()
                 }
             })
@@ -102,9 +106,25 @@ final class Model: ObservableObject {
         // Pick up changes made from the command line or another copy of Dotless.
         let keep = store.bool(forKey: "keepFinderClosed")
         if keep != keepFinderClosed { keepFinderClosed = keep }
-        guard keepFinderClosed, !busy, finderRunning, Date().timeIntervalSince(finderLaunchedAt) > 2 else { emptyTicks = 0; return }
-        emptyTicks = Model.finderWindowCount() == 0 ? emptyTicks + 1 : 0
-        if emptyTicks >= 2 { emptyTicks = 0; _ = work { await Model.quitFinder() } }
+        guard keepFinderClosed, !busy, finderRunning else { emptyTicks = 0; return }
+        let windows = Model.finderWindowCount()
+        if windows > 0 { sawWindow = true; emptyTicks = 0; return }
+        if !sawWindow {
+            // You opened Finder (e.g. from the Dock) but it came up without a window: give it one.
+            if !openedWindow && Date().timeIntervalSince(finderLaunchedAt) > 0.8 { openedWindow = true; Model.openFinderWindow() }
+            return
+        }
+        // Its last window closed: quit it again so the dot goes away.
+        emptyTicks += 1
+        if emptyTicks >= 2 { emptyTicks = 0; sawWindow = false; _ = work { await Model.quitFinder() } }
+    }
+
+    /// Opens a Finder window at the user's "New Finder windows show" location (home folder by default).
+    static func openFinderWindow() {
+        var url = FileManager.default.homeDirectoryForCurrentUser
+        if let s = Prefs.value("NewWindowTargetPath", finder) as? String, let u = URL(string: s), u.isFileURL,
+           FileManager.default.fileExists(atPath: u.path) { url = u }
+        NSWorkspace.shared.open(url)
     }
 
     nonisolated static func quitFinder() async {
