@@ -189,37 +189,33 @@ struct ToggleRow: View {
     }
 }
 
-struct MenuRow: View {
+struct FooterButton: View {
     let title: String
-    var shortcut: String? = nil
     var enabled = true
     var tint: Color? = nil
     let action: () -> Void
     @State private var hover = false
     var body: some View {
-        HStack {
-            Text(title).font(.system(size: 12, weight: tint == nil ? .regular : .semibold))
-            Spacer()
-            if let shortcut { Text(shortcut).font(.system(size: 11)).foregroundStyle(tint.map { AnyShapeStyle($0.opacity(0.75)) } ?? AnyShapeStyle(.tertiary)) }
-        }
-        .foregroundStyle(tint ?? (enabled ? Color.primary.opacity(0.85) : Color.secondary.opacity(0.55)))
-        .padding(.horizontal, 10)
-        .frame(height: 24)
-        .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
-            .fill(tint.map { $0.opacity(0.12) } ?? Color.primary.opacity(hover && enabled ? 0.07 : 0)))
-        .contentShape(Rectangle())
-        .onHover { hover = $0 }
-        .onTapGesture { if enabled { action() } }
+        Text(title)
+            .font(.system(size: 12, weight: tint == nil ? .regular : .semibold))
+            .foregroundStyle(tint ?? (enabled ? Color.primary.opacity(0.85) : Color.secondary.opacity(0.55)))
+            .padding(.horizontal, 9)
+            .frame(height: 24)
+            .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                .fill(tint.map { $0.opacity(0.13) } ?? Color.primary.opacity(hover && enabled ? 0.07 : 0)))
+            .contentShape(Rectangle())
+            .onHover { hover = $0 }
+            .onTapGesture { if enabled { action() } }
     }
 }
 
 /// First click arms it ("Quit?" in red), second click quits. Disarms after 3 s.
-struct QuitRow: View {
+struct QuitButton: View {
     @State private var armed: Bool
-    init(armed: Bool = false) { _armed = State(initialValue: armed) }
     @State private var disarm: Task<Void, Never>?
+    init(armed: Bool = false) { _armed = State(initialValue: armed) }
     var body: some View {
-        MenuRow(title: armed ? "Quit?" : "Quit Dotless", shortcut: armed ? "Click again" : "⌘Q", tint: armed ? .red : nil) {
+        FooterButton(title: armed ? "Quit?" : "Quit", tint: armed ? .red : nil) {
             if armed { NSApp.terminate(nil); return }
             withAnimation(.easeOut(duration: 0.15)) { armed = true }
             disarm?.cancel()
@@ -270,8 +266,11 @@ struct Panel: View {
             .padding(.top, 6)
 
             Divider().padding(.vertical, 6).padding(.horizontal, 4)
-            MenuRow(title: "Restore defaults", enabled: activeCount > 0 && !m.busy) { m.restoreAll() }
-            QuitRow(armed: quitArmed)
+            HStack(spacing: 0) {
+                FooterButton(title: "Restore defaults", enabled: activeCount > 0 && !m.busy) { m.restoreAll() }
+                Spacer()
+                QuitButton(armed: quitArmed)
+            }
         }
         .padding(.horizontal, 8)
         .padding(.top, 8)
