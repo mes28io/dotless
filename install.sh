@@ -10,12 +10,12 @@ echo "→ Downloading Dotless"
 curl -fsSL "$URL" -o "$TMP/Dotless.zip"
 ditto -x -k "$TMP/Dotless.zip" "$TMP"
 
-pkill -x Dotless 2>/dev/null || true
+pkill -x Dotless 2>/dev/null && sleep 1 || true
 mkdir -p "$DEST"
 rm -rf "$DEST/Dotless.app"
 mv "$TMP/Dotless.app" "$DEST/Dotless.app"
 xattr -dr com.apple.quarantine "$DEST/Dotless.app" 2>/dev/null || true
 
 echo "→ Installed to $DEST/Dotless.app"
-open "$DEST/Dotless.app"
+open "$DEST/Dotless.app" 2>/dev/null || { sleep 1; open "$DEST/Dotless.app"; }
 echo "✓ Dotless is in your menu bar. Restore defaults any time from its panel."
