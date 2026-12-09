@@ -21,7 +21,10 @@ macOS 13 or later, Apple Silicon and Intel.
 | **Quit Finder** | Finder quits, so its Dock dot is gone. Open it from the Dock when you need it; close its window and it quits again. Desktop icons hide while it's closed. |
 | **Hide running dots** | No indicator dots under any app in the Dock. |
 | **Hide the Dock** | The Dock stays hidden until you switch it off. Open apps with Spotlight (⌘Space). |
-| **Restore defaults** | Puts back exactly the settings you had before Dotless touched them. |
+| **Open at login** | On by default, so Dotless keeps working after a restart. |
+| **Run in background** | Hides the menu bar icon; Dotless keeps working. Open Dotless again (Spotlight → "Dotless") to bring the icon back. |
+
+Turning a switch off puts back exactly the setting you had before. `Dotless restore` (below) resets everything at once.
 
 Under the hood it only uses standard macOS settings (`com.apple.dock` `show-process-indicators`, `autohide`, `autohide-delay`; `com.apple.finder` `QuitMenuItem`), and it remembers your originals so Restore is exact.
 
@@ -32,7 +35,8 @@ D=~/Applications/Dotless.app/Contents/MacOS/Dotless
 $D quit-finder    # or open-finder
 $D hide-dots      # or show-dots
 $D hide-dock      # or show-dock
-$D restore
+$D restore        # put every setting back
+$D hide-icon      # run in background; show-icon brings it back
 $D status
 ```
 
@@ -42,7 +46,7 @@ $D status
 curl -fsSL https://raw.githubusercontent.com/mes28io/dotless/main/uninstall.sh | sh
 ```
 
-Restores your settings first, then removes the app.
+Restores your settings and removes the login item first, then removes the app.
 
 ## Build from source
 

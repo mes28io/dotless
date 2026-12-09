@@ -2,6 +2,7 @@
 // Every change is reversible: Dotless remembers your original settings and "Restore" puts them back.
 import SwiftUI
 import AppKit
+import ServiceManagement
 
 // MARK: - Preferences of other apps (read via CFPreferences, written via /usr/bin/defaults)
 
@@ -51,6 +52,12 @@ final class Model: ObservableObject {
     @Published var dotsHidden = false
     @Published var dockHidden = false
     @Published var busy = false
+    @Published var openAtLogin = SMAppService.mainApp.status == .enabled
+
+    func setOpenAtLogin(_ on: Bool) {
+        do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } } catch { NSLog("Dotless login item: \(error)") }
+        openAtLogin = SMAppService.mainApp.status == .enabled
+    }
 
     private let store = UserDefaults.standard
     private var observers: [NSObjectProtocol] = []
@@ -59,6 +66,7 @@ final class Model: ObservableObject {
     private var emptyTicks = 0
     private var sawWindow = true       // a real Finder window has been open since Finder launched (true at start: treat as "closed")
     private var openedWindow = false   // Dotless already opened one for this launch
+    private var finderReadyAt: Date?    // when Finder finished launching
 
     init() {
         refresh()
@@ -70,7 +78,8 @@ final class Model: ObservableObject {
                 guard app?.bundleIdentifier == Model.finderID else { return }
                 MainActor.assumeIsolated {
                     if note.name == NSWorkspace.didLaunchApplicationNotification {
-                        self?.finderLaunchedAt = Date(); self?.sawWindow = false; self?.openedWindow = false
+                        self?.finderLaunchedAt = Date(); self?.sawWindow = false; self?.openedWindow = false; self?.finderReadyAt = nil
+                        self?.giveFinderAWindowSoon()
                     }
                     self?.refresh()
                 }
@@ -96,6 +105,17 @@ final class Model: ObservableObject {
         }.count
     }
 
+    /// Finder relaunched from the Dock comes up without a window (you'd have to click twice). Open one right away.
+    private func giveFinderAWindowSoon() {
+        guard store.bool(forKey: "keepFinderClosed") else { return }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(120))
+            guard !self.openedWindow, !self.sawWindow, Model.finderWindowCount() == 0 else { return }
+            self.openedWindow = true
+            Model.openFinderWindow()
+        }
+    }
+
     private func startWatching() {
         watcher = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated { self?.tick() }
@@ -106,12 +126,17 @@ final class Model: ObservableObject {
         // Pick up changes made from the command line or another copy of Dotless.
         let keep = store.bool(forKey: "keepFinderClosed")
         if keep != keepFinderClosed { keepFinderClosed = keep }
-        guard keepFinderClosed, !busy, finderRunning else { emptyTicks = 0; return }
+        let app = NSRunningApplication.runningApplications(withBundleIdentifier: Self.finderID).first
+        guard keepFinderClosed, !busy, let app else { emptyTicks = 0; return }
+        if finderReadyAt == nil && app.isFinishedLaunching { finderReadyAt = Date() }
         let windows = Model.finderWindowCount()
         if windows > 0 { sawWindow = true; emptyTicks = 0; return }
         if !sawWindow {
             // You opened Finder (e.g. from the Dock) but it came up without a window: give it one.
-            if !openedWindow && Date().timeIntervalSince(finderLaunchedAt) > 0.5 { openedWindow = true; Model.openFinderWindow() }
+            let sinceLaunch = Date().timeIntervalSince(finderLaunchedAt)
+            // Give Finder a beat after it finishes launching to open a window itself; if it doesn't, do what a second Dock click would.
+            if !openedWindow, sinceLaunch < 5, let ready = finderReadyAt, Date().timeIntervalSince(ready) > 0.3 { openedWindow = true; Model.openFinderWindow() }
+            if sinceLaunch >= 5 { sawWindow = true } // launched without a window and nobody opened one: treat as closed
             return
         }
         // Its last window closed: quit it again so the dot goes away.
@@ -329,9 +354,19 @@ struct Panel: View {
             .disabled(m.busy)
             .padding(.top, 6)
 
-            Divider().padding(.vertical, 6).padding(.horizontal, 4)
+            HStack {
+                Text("Open at login").font(.system(size: 12)).foregroundStyle(Color.primary.opacity(0.85))
+                Spacer()
+                Toggle("", isOn: Binding(get: { m.openAtLogin }, set: { m.setOpenAtLogin($0) }))
+                    .toggleStyle(.switch).controlSize(.mini).labelsHidden()
+            }
+            .padding(.horizontal, 10)
+            .frame(height: 34)
+
+            Divider().padding(.bottom, 6).padding(.horizontal, 4)
             HStack(spacing: 0) {
-                FooterButton(title: "Restore defaults", enabled: activeCount > 0 && !m.busy) { m.restoreAll() }
+                FooterButton(title: "Run in background") { UserDefaults.standard.set(false, forKey: "showIcon") }
+                    .help("Hides the menu bar icon. Dotless keeps working. Open Dotless again to bring the icon back.")
                 Spacer()
                 QuitButton(armed: quitArmed)
             }
@@ -348,7 +383,7 @@ struct Panel: View {
 
 @main
 enum Entry {
-    static let commands = ["status", "quit-finder", "open-finder", "hide-dots", "show-dots", "hide-dock", "show-dock", "restore", "preview"]
+    static let commands = ["status", "quit-finder", "open-finder", "hide-dots", "show-dots", "hide-dock", "show-dock", "restore", "preview", "unregister", "hide-icon", "show-icon"]
     static func main() {
         let args = Array(CommandLine.arguments.dropFirst())
         guard let cmd = args.first, commands.contains(cmd) else { DotlessApp.main(); return }
@@ -363,6 +398,9 @@ enum Entry {
                 case "hide-dock": await m.setDockHidden(true).value
                 case "show-dock": await m.setDockHidden(false).value
                 case "restore": await m.restoreAll().value
+                case "unregister": try? await SMAppService.mainApp.unregister()
+                case "hide-icon", "show-icon":
+                    DistributedNotificationCenter.default().postNotificationName(.init("io.mes28.dotless.icon"), object: cmd == "show-icon" ? "show" : "hide", userInfo: nil, deliverImmediately: true)
                 case "preview":
                     if args.contains("dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
                     if args.contains("on") { m.keepFinderClosed = true; m.finderRunning = false; m.dotsHidden = true }
@@ -390,10 +428,39 @@ enum Entry {
     }
 }
 
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ note: Notification) {
+        let d = UserDefaults.standard
+        // First run: start at login by default.
+        if !d.bool(forKey: "loginConfigured") {
+            d.set(true, forKey: "loginConfigured")
+            try? SMAppService.mainApp.register()
+        }
+        // Started at login → stay in the background if you chose that. Opened by you → show the icon.
+        let ev = NSAppleEventManager.shared().currentAppleEvent
+        let atLogin = ev?.paramDescriptor(forKeyword: keyAEPropData)?.enumCodeValue == keyAELaunchedAsLogInItem
+            || ProcessInfo.processInfo.systemUptime < 180
+        if !atLogin { d.set(true, forKey: "showIcon") }
+    }
+    func applicationDidFinishLaunching(_ note: Notification) {
+        // `Dotless hide-icon` / `show-icon` from the terminal.
+        DistributedNotificationCenter.default().addObserver(forName: .init("io.mes28.dotless.icon"), object: nil, queue: .main) { n in
+            UserDefaults.standard.set((n.object as? String) == "show", forKey: "showIcon")
+        }
+    }
+    /// Opening Dotless again while it runs in the background brings the icon back.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
+        UserDefaults.standard.set(true, forKey: "showIcon")
+        return false
+    }
+}
+
 struct DotlessApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var model = Model()
+    @AppStorage("showIcon") private var showIcon = true
     var body: some Scene {
-        MenuBarExtra {
+        MenuBarExtra(isInserted: $showIcon) {
             Panel().environmentObject(model)
         } label: {
             Image(systemName: model.anyOn ? "circle.slash" : "circle.dotted")
