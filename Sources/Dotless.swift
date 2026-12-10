@@ -377,12 +377,12 @@ struct Panel: View {
             .frame(height: 28)
 
             VStack(spacing: 0) {
-                ToggleRow(icon: "circle.dotted", title: "Hide the dots", detail: "Finder's too. No waiting",
-                          on: Binding(get: { m.dotsHidden }, set: { m.setDotsHidden($0) }))
-                Divider().padding(.leading, 46)
                 ToggleRow(icon: "face.smiling", title: "Quit Finder",
-                          detail: !m.keepFinderClosed ? "Also hides desktop icons" : (m.finderRunning ? "Quits again when you close it" : "Reopen it from the Dock"),
+                          detail: !m.keepFinderClosed ? "Only Finder's dot. Opens in ~1s" : (m.finderRunning ? "Quits again when you close it" : "Reopen it from the Dock"),
                           on: Binding(get: { m.keepFinderClosed }, set: { m.setFinderClosed($0) }))
+                Divider().padding(.leading, 46)
+                ToggleRow(icon: "circle.dotted", title: "Hide all dots", detail: "Every app in the Dock",
+                          on: Binding(get: { m.dotsHidden }, set: { m.setDotsHidden($0) }))
                 Divider().padding(.leading, 46)
                 ToggleRow(icon: "dock.rectangle", title: "Hide the Dock", detail: "Until you switch it off",
                           on: Binding(get: { m.dockHidden }, set: { m.setDockHidden($0) }))
