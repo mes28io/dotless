@@ -46,7 +46,7 @@ $D status
 ## Is it safe?
 
 - **Open source, one file.** Everything it does is in [`Sources/Dotless.swift`](Sources/Dotless.swift). Read [`install.sh`](install.sh) before you run it: it downloads the release zip, puts the app in `~/Applications` and opens it. No `sudo`.
-- **Only standard settings.** It changes the Dock and Finder preferences listed above and quits/opens Finder. No network, no analytics, no accessibility permission.
+- **Only standard settings.** It changes the Dock and Finder preferences listed above and quits/opens Finder. No network, no analytics. The only prompt you'll see is macOS asking to let Dotless control Finder, which it uses to open Finder's window on the screen you're on.
 - **Not notarized.** I don't have an Apple Developer ID, so the app is ad-hoc signed. That's why it installs from the terminal instead of a DMG.
 - **Fully reversible.** Switch everything off, or run `restore`, and your Mac is back exactly as it was.
 
