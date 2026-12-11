@@ -2,6 +2,9 @@
 
 **Quit Finder. Hide the Dock's dots. Hide the Dock.** A tiny free menu bar app for macOS.
 
+<p align="center"><img src="docs/demo.gif" width="720" alt="Dotless: quit Finder and its Dock dot disappears"></p>
+<p align="center"><a href="video/dotless.mp4">▶ Watch the 30s video with sound</a></p>
+
 <p align="center"><img src="docs/panel-light.png" width="340" alt="Dotless panel"> <img src="docs/panel-dark.png" width="340" alt="Dotless panel, dark"></p>
 
 ## Install
@@ -39,6 +42,13 @@ $D restore        # put every setting back
 $D hide-icon      # run in background; show-icon brings it back
 $D status
 ```
+
+## Is it safe?
+
+- **Open source, one file.** Everything it does is in [`Sources/Dotless.swift`](Sources/Dotless.swift). Read [`install.sh`](install.sh) before you run it: it downloads the release zip, puts the app in `~/Applications` and opens it. No `sudo`.
+- **Only standard settings.** It changes the Dock and Finder preferences listed above and quits/opens Finder. No network, no analytics, no accessibility permission.
+- **Not notarized.** I don't have an Apple Developer ID, so the app is ad-hoc signed. That's why it installs from the terminal instead of a DMG.
+- **Fully reversible.** Switch everything off, or run `restore`, and your Mac is back exactly as it was.
 
 ## Uninstall
 
