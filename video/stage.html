@@ -1,53 +1,77 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Dotless</title>
+<html><head><meta charset="utf-8"><title>Dotless — launch video</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=block">
 <style>
-  :root { --accent: #0A7CFF; --paper: #F4F1EC; --ink: #1A1816; --ink2: #5E5850; --ink3: #9C958C; --hair: rgba(26,24,22,.14); }
+  :root { --accent: #0A7CFF; --paper: #F4F1EC; --ink: #1A1816; --ink2: #5E5850; --ink3: #9C958C; }
   html, body { margin: 0; width: 1920px; height: 1200px; overflow: hidden; background: var(--paper); }
   body { font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: var(--ink); }
-  .mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 18px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; letter-spacing: .14em; text-transform: uppercase; }
   .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
-  #tl { position: absolute; left: 200px; top: 52px; } #tl b { color: var(--ink); font-weight: 500; }
-  #head { position: absolute; left: 197px; top: 82px; font-size: 88px; line-height: 1; letter-spacing: -1.8px; white-space: nowrap; }
-  #head i { color: var(--accent); }
-  #step { position: absolute; right: 200px; top: 52px; text-align: right; }
-  #step b { color: var(--ink); font-weight: 500; }
+  .sys { font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; }
 
-  /* the "screen" */
-  #mac { position: absolute; left: 200px; top: 205px; width: 1520px; height: 961px; box-sizing: border-box; padding: 14px; border-radius: 36px; background: #0e0e10;
-    box-shadow: inset 0 0 0 1.5px #2a2a2e, 0 0 0 1px rgba(26,24,22,.1), 0 60px 110px -50px rgba(40,30,20,.55); }
-  #glass { position: relative; width: 1492px; height: 933px; border-radius: 22px; overflow: hidden; }
-  #screen { position: absolute; left: 0; top: 0; width: 1000px; height: 625px; transform: scale(1.492); transform-origin: 0 0; overflow: hidden; }
-  #notch { position: absolute; left: 50%; top: 0; width: 124px; height: 22px; margin-left: -62px; background: #0e0e10; border-radius: 0 0 10px 10px; z-index: 50; }
-  #wall { position: absolute; inset: 0; background:
-      radial-gradient(120% 90% at 15% 10%, #FFD9B8 0%, rgba(255,217,184,0) 55%),
-      radial-gradient(90% 80% at 90% 20%, #C9D8FF 0%, rgba(201,216,255,0) 60%),
-      radial-gradient(120% 100% at 60% 110%, #8E7BE8 0%, rgba(142,123,232,0) 60%),
-      linear-gradient(160deg, #F7C6C9 0%, #B9B2F0 55%, #7D8EE8 100%); }
-  #bar { position: absolute; left: 0; right: 0; top: 0; height: 32px; background: rgba(255,255,255,.38); backdrop-filter: blur(20px);
-    display: flex; align-items: center; padding: 0 16px; gap: 20px; font-size: 13.5px; font-weight: 500; color: #1b1b1f; }
-  #bar .r { margin-left: auto; display: flex; gap: 18px; align-items: center; }
-  #mbicon { width: 26px; height: 22px; border-radius: 5px; display: grid; place-items: center; }
-  #mbicon svg { width: 16px; height: 16px; }
+  /* ---------- camera + MacBook ---------- */
+  #cam { position: absolute; left: 0; top: 0; width: 1920px; height: 1200px; transform-origin: 0 0; will-change: transform; }
+  #mac { position: absolute; left: 240px; top: 96px; width: 1440px; height: 911px; box-sizing: border-box; padding: 14px; border-radius: 38px; background: #0c0c0e;
+    box-shadow: inset 0 0 0 1.5px #2b2b30, inset 0 0 0 3px #0c0c0e, 0 0 0 1px rgba(26,24,22,.12), 0 70px 120px -60px rgba(40,30,20,.6); }
+  #glass { position: relative; width: 1412px; height: 883px; border-radius: 24px; overflow: hidden; }
+  #screen { position: absolute; left: 0; top: 0; width: 1000px; height: 625px; transform: scale(1.412); transform-origin: 0 0; overflow: hidden; }
+  #wall { position: absolute; inset: 0; background: url(wallpaper.png) center/cover, linear-gradient(150deg, #F6B9A6 0%, #B5A6EC 50%, #3D3F9E 100%); }
+  #notch { position: absolute; left: 50%; top: 0; width: 120px; height: 21px; margin-left: -60px; background: #0c0c0e; border-radius: 0 0 9px 9px; z-index: 60; }
 
-  /* desktop icons (hide when Finder quits) */
-  #desk { position: absolute; right: 26px; top: 58px; display: flex; flex-direction: column; gap: 18px; align-items: center; }
-  #desk .di { width: 74px; text-align: center; font-size: 11.5px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); font-weight: 500; }
-  #desk .di i { display: block; width: 52px; height: 52px; margin: 0 auto 5px; border-radius: 8px; }
+  #bar { position: absolute; left: 0; right: 0; top: 0; height: 24px; background: rgba(255,255,255,.28); backdrop-filter: blur(24px) saturate(1.6);
+    display: flex; align-items: center; padding: 0 12px; gap: 15px; font-size: 10.5px; font-weight: 500; color: #111; z-index: 40; }
+  #bar .app { font-weight: 700; }
+  #bar .r { margin-left: auto; display: flex; gap: 13px; align-items: center; }
+  #mbicon { width: 20px; height: 17px; border-radius: 4px; display: grid; place-items: center; }
+  #mbicon svg { width: 12.5px; height: 12.5px; }
 
-  /* dock */
-  #dock { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); height: 78px; padding: 0 10px; border-radius: 24px;
-    background: rgba(255,255,255,.34); backdrop-filter: blur(24px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 10px 30px rgba(40,20,80,.18);
-    display: flex; align-items: center; gap: 10px; }
-  .app { position: relative; width: 60px; height: 60px; }
-  .app .ic { width: 60px; height: 60px; border-radius: 14px; overflow: hidden; box-shadow: 0 3px 8px rgba(0,0,0,.18); }
-  .app .dot { position: absolute; left: 50%; bottom: -10px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: rgba(20,20,30,.75); }
-  .sep { width: 1px; height: 52px; background: rgba(0,0,0,.14); margin: 0 2px; }
+  #desk { position: absolute; right: 18px; top: 40px; display: flex; flex-direction: column; gap: 14px; align-items: center; z-index: 2; }
+  #desk .di { width: 62px; text-align: center; font-size: 9px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); font-weight: 500; }
+  #desk .di svg { display: block; width: 44px; height: 44px; margin: 0 auto 4px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
 
-  /* the real panel, in HTML */
-  #panel { position: absolute; top: 40px; width: 300px; padding: 8px 8px 6px; border-radius: 12px; background: rgba(240,236,234,.86);
-    backdrop-filter: blur(30px) saturate(1.6); box-shadow: 0 0 0 .5px rgba(0,0,0,.18), 0 18px 50px rgba(30,20,60,.28); transform-origin: 85% 0; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; color: #1d1d1f; }
+  #dock { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); height: 58px; padding: 0 7px; border-radius: 18px; z-index: 30;
+    background: rgba(255,255,255,.26); backdrop-filter: blur(26px) saturate(1.7);
+    box-shadow: inset 0 0 0 .6px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.5), 0 8px 24px rgba(20,10,60,.22); display: flex; align-items: center; gap: 7px; }
+  .tile { position: relative; width: 46px; height: 46px; }
+  .tile .ic { width: 46px; height: 46px; border-radius: 11px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.22); }
+  .tile .ic svg { width: 100%; height: 100%; display: block; }
+  .tile .dot { position: absolute; left: 50%; bottom: -6.5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: rgba(15,15,25,.8); }
+  .sep { width: 1px; height: 38px; background: rgba(0,0,0,.16); margin: 0 1px; }
+
+  /* Finder window */
+  #fw { position: absolute; left: 205px; top: 52px; width: 580px; height: 350px; border-radius: 14px; overflow: hidden; z-index: 10; background: #fff;
+    box-shadow: 0 0 0 .5px rgba(0,0,0,.28), 0 30px 70px -18px rgba(20,10,60,.55), 0 8px 20px -8px rgba(20,10,60,.25); transform-origin: 50% 100%; color: #1d1d1f; font-size: 10px; }
+  #fw .side { position: absolute; left: 6px; top: 6px; bottom: 6px; width: 150px; border-radius: 10px; background: rgba(236,236,242,.95);
+    box-shadow: inset 0 0 0 .5px rgba(0,0,0,.07); padding: 34px 6px 0; box-sizing: border-box; }
+  #fw .side b { display: block; font-size: 8.5px; color: #8d8c96; font-weight: 600; margin: 7px 8px 3px; }
+  #fw .side div { height: 21px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border-radius: 6px; font-size: 10.5px; color: #26252b; }
+  #fw .side div svg { width: 13px; height: 13px; flex: none; color: #2F7FF0; }
+  #fw .side div.on { background: rgba(0,0,0,.075); font-weight: 600; }
+  #fw .side div .tag { width: 8px; height: 8px; border-radius: 4px; margin: 0 2.5px; }
+  #fw .lights { position: absolute; left: 18px; top: 18px; display: flex; gap: 7px; z-index: 2; }
+  #fw .lights i { width: 10.5px; height: 10.5px; border-radius: 6px; box-shadow: inset 0 0 0 .5px rgba(0,0,0,.14); }
+  #fw .main { position: absolute; left: 156px; right: 0; top: 0; bottom: 0; }
+  #fw .tb { height: 46px; display: flex; align-items: center; gap: 12px; padding: 0 14px 0 16px; }
+  #fw .tb .nav { display: flex; gap: 14px; color: #a2a1aa; } #fw .tb .nav svg { width: 9px; height: 13px; }
+  #fw .tb .ttl { font-weight: 700; font-size: 12.5px; }
+  #fw .tb .tools { margin-left: auto; display: flex; gap: 6px; align-items: center; color: #6d6c75; }
+  #fw .tb .grp { display: flex; align-items: center; height: 24px; padding: 0 3px; border-radius: 12px; background: rgba(0,0,0,.045); }
+  #fw .tb .grp span { width: 26px; height: 18px; display: grid; place-items: center; border-radius: 9px; }
+  #fw .tb .grp span.on { background: #fff; box-shadow: 0 .5px 2px rgba(0,0,0,.18); color: #1d1d1f; }
+  #fw .tb svg { width: 13px; height: 13px; }
+  #fw .tb .btn { width: 28px; height: 24px; display: grid; place-items: center; border-radius: 12px; background: rgba(0,0,0,.045); }
+  #fw .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 4px; padding: 10px 14px; }
+  #fw .f { text-align: center; font-size: 9.5px; color: #26252b; }
+  #fw .f svg { display: block; width: 62px; height: 50px; margin: 0 auto 5px; filter: drop-shadow(0 1px 1px rgba(20,60,120,.18)); }
+  #fw .f.sel svg { background: rgba(0,0,0,.06); border-radius: 6px; } #fw .f.sel span { background: #2F7FF0; color: #fff; border-radius: 4px; padding: 1px 5px; }
+  #fw .path { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; border-top: 1px solid #efeff3; display: flex; align-items: center; gap: 5px; padding: 0 14px; font-size: 9px; color: #7d7c86; }
+  #fw .path svg { width: 10px; height: 10px; color: #2F7FF0; } #fw .path em { font-style: normal; color: #c0bfc7; }
+  #fw .path .r { margin-left: auto; }
+
+  /* Dotless panel (mirrors the real one) */
+  #panel { position: absolute; top: 29px; left: 580px; width: 300px; padding: 8px 8px 6px; border-radius: 12px; background: rgba(242,238,236,.84); z-index: 50;
+    backdrop-filter: blur(30px) saturate(1.7); box-shadow: 0 0 0 .5px rgba(0,0,0,.2), 0 18px 50px rgba(30,20,60,.3); transform-origin: 85% 0; color: #1d1d1f; }
   #panel .hd { display: flex; align-items: center; height: 28px; padding: 0 4px; font-size: 13px; font-weight: 600; }
   #panel .badge { margin-left: auto; height: 18px; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 500; display: grid; place-items: center; }
   #panel .card { margin-top: 6px; border-radius: 10px; background: rgba(0,0,0,.045); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
@@ -61,95 +85,144 @@
   #panel .login { display: flex; align-items: center; height: 34px; padding: 0 10px; font-size: 12px; }
   #panel .foot { display: flex; justify-content: space-between; border-top: 1px solid rgba(0,0,0,.09); margin: 0 4px; padding: 6px 5px 0; font-size: 12px; height: 30px; align-items: center; }
 
-  #zoom { position: absolute; left: 44px; top: 300px; padding: 26px 30px 34px; border-radius: 28px; background: rgba(255,255,255,.42);
-    backdrop-filter: blur(24px) saturate(1.4); box-shadow: inset 0 0 0 1px rgba(255,255,255,.6), 0 24px 60px -20px rgba(40,20,80,.45); transform-origin: 50% 100%; }
-  #zoom .row { display: flex; gap: 22px; }
-  #zoom .app { width: 104px; height: 104px; } #zoom .app .ic { width: 104px; height: 104px; border-radius: 24px; }
-  #zoom .app .dot { width: 9px; height: 9px; margin-left: -4.5px; bottom: -20px; border-radius: 5px; }
-  #zoom .ic svg, .app .ic svg { width: 100%; height: 100%; display: block; }
-  #zoom .lbl { position: absolute; left: 30px; top: -30px; font-family: "Geist Mono", monospace; font-size: 12px; letter-spacing: .14em; color: rgba(40,28,90,.62); text-transform: uppercase; }
-  #fw { position: absolute; left: 330px; top: 46px; width: 470px; height: 238px; border-radius: 14px; background: #fff; overflow: hidden; z-index: 5;
-    box-shadow: 0 0 0 .5px rgba(0,0,0,.25), 0 30px 70px -20px rgba(30,20,70,.45); transform-origin: 50% 100%; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; color: #1d1d1f; }
-  #fw .side { position: absolute; left: 0; top: 0; bottom: 0; width: 150px; background: rgba(236,234,244,.9); padding: 46px 12px 0; font-size: 12.5px; }
-  #fw .side div { height: 26px; display: flex; align-items: center; padding: 0 8px; border-radius: 6px; color: #333; }
-  #fw .side div.on { background: rgba(0,0,0,.08); font-weight: 500; }
-  #fw .side b { display: block; font-size: 10.5px; color: #999; font-weight: 600; margin: 6px 8px 4px; }
-  #fw .tl { position: absolute; left: 16px; top: 16px; display: flex; gap: 8px; } #fw .tl i { width: 12px; height: 12px; border-radius: 6px; }
-  #fw .main { position: absolute; left: 150px; right: 0; top: 0; bottom: 0; }
-  #fw .ttl { height: 44px; display: flex; align-items: center; padding: 0 18px; font-size: 14px; font-weight: 600; border-bottom: 1px solid #eee; }
-  #fw .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; padding: 14px 14px; }
-  #fw .f { text-align: center; font-size: 11.5px; color: #333; } #fw .f i { display: block; width: 58px; height: 46px; margin: 0 auto 6px; border-radius: 6px; background: linear-gradient(#8FC0FF, #4A8CF2); }
-  #keys { position: absolute; left: 730px; top: 360px; transform: translateX(-50%); display: flex; gap: 14px; z-index: 90; }
-  #keys i { width: 92px; height: 92px; border-radius: 20px; background: rgba(255,255,255,.92); box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 6px 0 rgba(30,20,70,.18), 0 20px 40px -10px rgba(30,20,70,.4);
-    display: grid; place-items: center; font: 500 46px -apple-system, "SF Pro Display", system-ui, sans-serif; color: #1d1d1f; font-style: normal; }
-  #cursor { position: absolute; left: 0; top: 0; width: 30px; height: 30px; z-index: 100; transform-origin: 5px 3px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
-  #ripple { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 18px; border: 2px solid rgba(255,255,255,.9); z-index: 99; opacity: 0; }
+  #cursor { position: absolute; left: 0; top: 0; width: 22px; height: 22px; z-index: 100; transform-origin: 0 0; filter: drop-shadow(0 1.5px 2px rgba(0,0,0,.3)); }
+  #ripple { position: absolute; left: 0; top: 0; width: 26px; height: 26px; border-radius: 13px; border: 1.5px solid rgba(255,255,255,.95); z-index: 99; opacity: 0;
+    box-shadow: 0 0 0 1px rgba(10,124,255,.35); }
+
+  /* ---------- overlays (not affected by the camera) ---------- */
+  #title { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+  #title h1 { margin: 0; font-size: 168px; line-height: .95; letter-spacing: -4.5px; }
+  #title h1 i { color: var(--accent); }
+  #title .mono { font-size: 20px; color: var(--ink3); margin-bottom: 34px; } #title .mono b { color: var(--ink); font-weight: 500; }
+
+  #cap { position: absolute; left: 50%; top: 1042px; transform: translateX(-50%); display: flex; align-items: center; gap: 22px; padding: 18px 34px 20px 26px; border-radius: 999px;
+    background: rgba(244,241,236,.9); backdrop-filter: blur(20px); box-shadow: 0 0 0 1px rgba(26,24,22,.08), 0 18px 40px -16px rgba(40,30,20,.35); white-space: nowrap; }
+  #cap .n { font-size: 16px; color: var(--ink3); padding: 7px 12px; border-radius: 999px; background: rgba(26,24,22,.06); }
+  #cap .n b { color: var(--ink); font-weight: 500; }
+  #cap .t { font-size: 50px; line-height: 1; letter-spacing: -.8px; } #cap .t i { color: var(--accent); }
+
+  #keys { position: absolute; left: 1080px; top: 700px; transform: translateX(-50%); display: flex; gap: 22px; }
+  #keys i { width: 136px; height: 136px; border-radius: 30px; background: #fff; display: grid; place-items: center; font: 500 76px -apple-system, "SF Pro Display", system-ui; color: #1d1d1f; font-style: normal;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 10px 0 #d9d4cc, 0 30px 60px -20px rgba(40,30,20,.5); }
 
   #end { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
   #end > * { position: absolute; }
-  #end h1 { left: 196px; top: 270px; margin: 0; font-size: 196px; line-height: .92; letter-spacing: -4px; }
+  #end .mono { font-size: 20px; color: var(--ink3); } #end .mono b { color: var(--ink); font-weight: 500; }
+  #end .k { left: 160px; top: 250px; }
+  #end h1 { left: 154px; top: 300px; margin: 0; font-size: 210px; line-height: .9; letter-spacing: -6px; }
   #end h1 i { color: var(--accent); }
-  #end p { left: 200px; top: 670px; margin: 0; font-size: 32px; line-height: 1.4; color: var(--ink2); letter-spacing: -.2px; width: 820px; }
-  #end .cmd { left: 200px; top: 800px; font-family: "Geist Mono", monospace; font-size: 25px; color: var(--ink); padding: 22px 24px; border-radius: 14px;
-    box-shadow: inset 0 0 0 1.5px rgba(26,24,22,.18); background: rgba(255,255,255,.55); white-space: nowrap; letter-spacing: -.3px; }
-  #end .cmd span { color: var(--ink3); margin-right: 12px; }
-  #end .f1 { left: 200px; top: 1110px; } #end .f2 { right: 200px; top: 1110px; } #end .f2 b { color: var(--ink); font-weight: 500; }
+  #end p { left: 160px; top: 720px; margin: 0; font-size: 34px; line-height: 1.4; color: var(--ink2); letter-spacing: -.3px; }
+  #end .cmd { left: 160px; top: 850px; font-family: "Geist Mono", monospace; font-size: 24px; color: var(--ink); padding: 26px 30px; border-radius: 18px;
+    box-shadow: inset 0 0 0 1.5px rgba(26,24,22,.18); background: rgba(255,255,255,.6); white-space: nowrap; letter-spacing: -.3px; }
+  #end .cmd span { color: var(--ink3); margin-right: 16px; }
+  #end img { right: 170px; top: 250px; width: 520px; border-radius: 26px; box-shadow: 0 40px 90px -40px rgba(40,30,20,.55); }
+  #end .f1 { left: 160px; top: 1100px; } #end .f2 { right: 170px; top: 1100px; }
 </style></head>
 <body>
-<div id="tl" class="mono">Free Mac app &nbsp;—&nbsp; <b>Dotless</b></div>
-<div id="step" class="mono"></div>
-<div id="head" class="serif">That dot under Finder? <i>Gone.</i></div>
+<div id="cam">
+  <div id="mac"><div id="glass"><div id="screen">
+    <div id="wall"></div>
+    <div id="notch"></div>
+    <div id="bar" class="sys"><svg width="11" height="13" viewBox="0 0 24 24"><path fill="#111" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4zM13.9 4.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>
+      <span class="app" id="front">Finder</span><span>File</span><span>Edit</span><span>View</span><span>Go</span><span>Window</span>
+      <div class="r"><div id="mbicon"><svg viewBox="0 0 24 24" id="mbsvg"></svg></div>
+        <svg width="16" height="10" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#111" opacity=".45"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#111"/></svg>
+        <span>Thu 11 Dec&nbsp; 9:41</span></div></div>
+    <div id="desk"></div>
+    <div id="fw" class="sys"></div>
+    <div id="dock"></div>
+    <div id="panel" class="sys"></div>
+    <div id="ripple"></div>
+    <svg id="cursor" viewBox="0 0 40 40"><path d="M7 4 L7 31 L13.5 25 L18 35 L22.5 33 L18 23.5 L27 23.5 Z" fill="#111" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+  </div></div></div>
+</div>
 
-<div id="mac"><div id="glass"><div id="screen">
-  <div id="notch"></div>
-  <div id="wall"></div>
-  <div id="bar"><svg width="14" height="16" viewBox="0 0 24 24"><path fill="#1b1b1f" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4zM13.9 4.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>
-    <span style="font-weight:700" id="front">Finder</span><span>File</span><span>Edit</span><span>View</span><span>Go</span>
-    <div class="r"><div id="mbicon"><svg viewBox="0 0 24 24" id="mbsvg"></svg></div><span>Wed 9 Dec&nbsp; 12:00</span></div></div>
-  <div id="desk"><div class="di"><i style="background:linear-gradient(#7FB2FF,#3E7BF0)"></i>Projects</div><div class="di"><i style="background:linear-gradient(#FFFFFF,#E9E6F2)"></i>notes.md</div><div class="di"><i style="background:linear-gradient(#FFD27A,#F29B38)"></i>Screenshot</div></div>
-  <div id="dock"></div>
-  <div id="zoom"><div class="lbl">Your Dock, up close</div><div class="row" id="zrow"></div></div>
-  <div id="fw"><div class="side"><b>Favorites</b><div class="on">Home</div><div>Desktop</div><div>Documents</div><div>Downloads</div><div>Applications</div></div>
-    <div class="tl"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>
-    <div class="main"><div class="ttl">Home</div><div class="grid">${''}</div></div></div>
-  <div id="panel"></div>
-  <div id="keys"><i>⌘</i><i>Q</i></div>
-  <div id="ripple"></div>
-  <svg id="cursor" viewBox="0 0 40 40"><path d="M7 4 L7 31 L13.5 25 L18 35 L22.5 33 L18 23.5 L27 23.5 Z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
-</div></div></div>
+<div id="title"><div><div class="mono">Free Mac app &nbsp;—&nbsp; <b>Dotless</b></div><h1 class="serif">That dot under Finder?<br><i>Gone.</i></h1></div></div>
+<div id="cap"><div class="n mono" id="capn"></div><div class="t serif" id="capt"></div></div>
+<div id="keys"><i>⌘</i><i>Q</i></div>
 
-<div id="end"><h1 class="serif">Dotless.<br><i>Lose the dot.</i></h1>
-  <p>Quit Finder, hide the dots, hide the Dock.<br>A tiny free menu bar app for macOS.</p>
+<div id="end">
+  <div class="mono k">Free &nbsp;·&nbsp; Open source &nbsp;·&nbsp; macOS 13+</div>
+  <h1 class="serif">Dotless.<br><i>Lose the dot.</i></h1>
+  <p>Quit Finder, hide the dots, hide the Dock.<br>A tiny menu bar app for your Mac.</p>
   <div class="cmd"><span>$</span>curl -fsSL https://raw.githubusercontent.com/mes28io/dotless/main/install.sh | sh</div>
-  <div class="mono f1">Free &nbsp;·&nbsp; Open source &nbsp;·&nbsp; macOS 13+</div><div class="mono f2"><b>github.com/mes28io/dotless</b></div></div>
+  <img src="../docs/panel-light.png" alt="">
+  <div class="mono f1">One-line install</div><div class="mono f2"><b>github.com/mes28io/dotless</b></div>
+</div>
 
 <script>
 const $ = id => document.getElementById(id);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const lerp = (a, b, t) => a + (b - a) * t;
 const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+const smooth = t => t * t * (3 - 2 * t);
 const eo = t => 1 - Math.pow(1 - t, 3);
-const back = t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const back = t => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 const seg = (t, a, b) => clamp((t - a) / (b - a));
 
-// ---- dock apps (original, generic icons) ----
+// ---------- content ----------
 const APPS = [
-  { id: 'finder', dot: 1, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1E8BFF"/><path d="M30 0h30v60H34c-2-8-4-18-4-30S30 6 30 0z" fill="#D8ECFF"/>
+  { id: 'finder', dot: 1, svg: `<svg viewBox="0 0 60 60"><defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3DB0FF"/><stop offset="1" stop-color="#1774F0"/></linearGradient></defs><rect width="60" height="60" fill="url(#fa)"/><path d="M30 0h30v60H34c-2-8-4-18-4-30S30 6 30 0z" fill="#E6F3FF"/>
       <circle cx="19" cy="23" r="2.6" fill="#0B2A55"/><circle cx="41" cy="23" r="2.6" fill="#0B2A55"/><path d="M14 38c9 8 23 8 32 0" fill="none" stroke="#0B2A55" stroke-width="3" stroke-linecap="round"/></svg>` },
-  { id: 'web', dot: 1, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fff"/><circle cx="30" cy="30" r="21" fill="#2F8CFF"/><circle cx="30" cy="30" r="17" fill="#fff" opacity=".18"/><path d="m30 13 5 17-5 17-5-17z" fill="#fff"/><path d="m30 13 5 17H25z" fill="#FF4B4B"/></svg>` },
+  { id: 'web', dot: 1, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fff"/><circle cx="30" cy="30" r="21" fill="#2F8CFF"/><circle cx="30" cy="30" r="17" fill="#fff" opacity=".16"/><path d="m30 13 5 17-5 17-5-17z" fill="#fff"/><path d="m30 13 5 17H25z" fill="#FF4B4B"/></svg>` },
+  { id: 'mail', dot: 1, svg: `<svg viewBox="0 0 60 60"><defs><linearGradient id="ml" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5FB8FF"/><stop offset="1" stop-color="#1E7BF2"/></linearGradient></defs><rect width="60" height="60" fill="url(#ml)"/><rect x="12" y="18" width="36" height="25" rx="4" fill="#fff"/><path d="m13 20 17 13 17-13" fill="none" stroke="#1E7BF2" stroke-width="2.4" stroke-linejoin="round"/></svg>` },
   { id: 'notes', dot: 0, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#FFF8E1"/><rect width="60" height="16" fill="#FFC83D"/><g stroke="#E6DCC0" stroke-width="2"><path d="M10 28h40M10 37h40M10 46h28"/></g></svg>` },
   { id: 'music', dot: 1, svg: `<svg viewBox="0 0 60 60"><defs><linearGradient id="mu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6A7D"/><stop offset="1" stop-color="#F0244B"/></linearGradient></defs><rect width="60" height="60" fill="url(#mu)"/><path d="M25 40V18l16-4v22" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><circle cx="21" cy="40" r="5" fill="#fff"/><circle cx="37" cy="36" r="5" fill="#fff"/></svg>` },
+  { id: 'cal', dot: 0, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#fff"/><text x="30" y="20" text-anchor="middle" font-family="-apple-system,system-ui" font-size="10" font-weight="700" fill="#FF3B30">THU</text><text x="30" y="47" text-anchor="middle" font-family="-apple-system,system-ui" font-size="28" font-weight="300" fill="#111">11</text></svg>` },
   { id: 'term', dot: 1, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1C1C1E"/><path d="m15 22 9 8-9 8" fill="none" stroke="#7CFFB2" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 39h15" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg>` },
   { id: 'sep' },
   { id: 'trash', dot: 0, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#E9E9EE"/><path d="M17 20h26l-2.5 28h-21z" fill="#fff" stroke="#B7B7C0" stroke-width="2"/><path d="M14 20h32" stroke="#9C9CA6" stroke-width="3" stroke-linecap="round"/></svg>` },
 ];
 $('dock').innerHTML = APPS.map(a => a.id === 'sep' ? '<div class="sep"></div>' :
-  `<div class="app" id="a-${a.id}"><div class="ic">${a.svg}</div>${a.dot ? '<div class="dot"></div>' : ''}</div>`).join('');
+  `<div class="tile" id="a-${a.id}"><div class="ic">${a.svg}</div>${a.dot ? '<div class="dot"></div>' : ''}</div>`).join('');
 
-const Z = ['finder', 'web', 'music', 'term'];
-$('zrow').innerHTML = Z.map(id => { const a = APPS.find(x => x.id === id); return `<div class="app" id="z-${id}"><div class="ic">${a.svg.replace('id="mu"', 'id="mu2"').replace('url(#mu)', 'url(#mu2)')}</div><div class="dot"></div></div>`; }).join('');
+const GL = {
+  desktop: '<rect x="22" y="23" width="20" height="13" rx="1.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M28 40h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  docs: '<path d="M25 21h10l5 5v15H25z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M29 31h7M29 35.5h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  down: '<circle cx="32" cy="31" r="9.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M32 25.5v10M27.8 31.5l4.2 4.2 4.2-4.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  movies: '<rect x="22" y="23" width="20" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M22 27.5h20M22 33.5h20M27 23v15M37 23v15" stroke="currentColor" stroke-width="1.6"/>',
+  music: '<path d="M29 37V24.5l10-2.5v12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="26.5" cy="37" r="3" fill="currentColor"/><circle cx="36.5" cy="34" r="3" fill="currentColor"/>',
+  pics: '<rect x="22" y="23" width="20" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="m24 36 5.5-6 4 4 2.5-2.5 4 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  apps: '<path d="M26 39l6-16 6 16M28.4 33h7.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  pub: '<circle cx="32" cy="27" r="3.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M25 39c1-5 4-7 7-7s6 2 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  code: '<path d="m28 26-5 5 5 5M36 26l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+// Mac-style blue folder (original drawing): back panel with tab, lighter front panel, top highlight, embossed glyph
+const folder = (g = '') => `<svg viewBox="0 0 64 52"><defs>
+  <linearGradient id="fbk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5DB0F3"/><stop offset="1" stop-color="#3E93E4"/></linearGradient>
+  <linearGradient id="ffr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A6DAFF"/><stop offset=".55" stop-color="#86C9FC"/><stop offset="1" stop-color="#6BB8F6"/></linearGradient></defs>
+  <path d="M4 9.5A4.5 4.5 0 0 1 8.5 5h13.2c1.5 0 2.6.5 3.6 1.6L28 9.5h27.5A4.5 4.5 0 0 1 60 14v28H4z" fill="url(#fbk)"/>
+  <rect x="4" y="13.5" width="56" height="34.5" rx="4" fill="url(#ffr)"/>
+  <rect x="4.6" y="14" width="54.8" height="1.4" rx=".7" fill="#fff" opacity=".75"/>
+  <g style="color:#3E8FDA" opacity=".62">${g}</g></svg>`;
+const SI = {
+  home: '<path d="M2.5 7.5 8 3l5.5 4.5V13H10V9.5H6V13H2.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  desk: '<rect x="2" y="3" width="12" height="8" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M6 13.5h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>',
+  doc: '<path d="M4 2h5.5L12 4.5V14H4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  down: '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.8v6M5.6 8.6 8 11l2.4-2.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  apps: '<path d="M5 13 8 3l3 10M6 10h4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  cloud: '<path d="M4.5 12.5h7.5a2.8 2.8 0 0 0 .3-5.6A4 4 0 0 0 4.6 7.5a2.5 2.5 0 0 0-.1 5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>',
+  hd: '<rect x="2" y="4.5" width="12" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="11" cy="8" r=".9" fill="currentColor"/>',
+  air: '<path d="M3 7a7 7 0 0 1 10 0M5 9.5a4 4 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="12" r="1.1" fill="currentColor"/>',
+};
+const si = k => `<svg viewBox="0 0 16 16">${SI[k]}</svg>`;
+$('desk').innerHTML = `<div class="di">${folder(GL.code)}Projects</div>
+  <div class="di"><svg viewBox="0 0 44 44"><path d="M10 3h17l8 8v30H10z" fill="#fff"/><path d="M27 3v8h8" fill="#E4E4EA"/><g stroke="#C9C9D2" stroke-width="1.6"><path d="M15 20h15M15 25h15M15 30h10"/></g></svg>notes.md</div>
+  <div class="di"><svg viewBox="0 0 44 44"><rect x="5" y="9" width="34" height="26" rx="2" fill="#fff"/><rect x="7.5" y="11.5" width="29" height="21" fill="#F6A77D"/><path d="M7.5 32.5 18 22l6 6 4-4 8.5 8.5z" fill="#6E4FC8"/></svg>Screenshot</div>`;
 
-// ---- panel (mirrors the real one) ----
+$('fw').innerHTML = `<div class="lights"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>
+  <div class="side"><b>Favorites</b><div>${si('air')}AirDrop</div><div class="on">${si('home')}mes</div><div>${si('desk')}Desktop</div><div>${si('doc')}Documents</div><div>${si('down')}Downloads</div><div>${si('apps')}Applications</div>
+    <b>Locations</b><div>${si('cloud')}iCloud Drive</div><div>${si('hd')}Macintosh HD</div>
+    <b>Tags</b><div><i class="tag" style="background:#FF5F57"></i>Red</div><div><i class="tag" style="background:#2F7FF0"></i>Blue</div></div>
+  <div class="main"><div class="tb"><div class="nav"><svg viewBox="0 0 9 14"><path d="M7 2 2 7l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><svg viewBox="0 0 9 14"><path d="m2 2 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <div class="ttl">mes</div>
+    <div class="tools"><div class="grp"><span class="on"><svg viewBox="0 0 16 16"><g fill="currentColor"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></g></svg></span><span><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 16 16"><path d="M2 3h12v10H2zM6.5 3v10M10.5 3v10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></div>
+      <div class="btn"><svg viewBox="0 0 16 16"><path d="M8 2v8M5 5l3-3 3 3M4 8H3v6h10V8h-1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="btn"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.3 10.3 3.2 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div></div></div>
+    <div class="grid">${[['Applications','apps'],['Desktop','desktop'],['Documents','docs'],['Downloads','down'],['Movies','movies'],['Music','music'],['Pictures','pics'],['Projects','code'],['Public','pub']]
+      .map(([n, g], i) => `<div class="f${i === 7 ? ' sel' : ''}">${folder(GL[g])}<span>${n}</span></div>`).join('')}</div>
+    <div class="path">${si('hd')}Macintosh HD<em>›</em>Users<em>›</em>mes<span class="r">9 items, 214.6 GB available</span></div></div>`;
+
 const ICON = {
   face: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="9" cy="10" r="1.1" fill="currentColor"/><circle cx="15" cy="10" r="1.1" fill="currentColor"/><path d="M8.5 14.2c2 2 5 2 7 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>',
   dots: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="1.4 2.6" stroke-linecap="round"/>',
@@ -163,25 +236,60 @@ $('panel').innerHTML = `<div class="hd">Dotless<div class="badge" id="badge"></d
   <div class="foot"><span>Run in background</span><span>Quit</span></div>`;
 $('mbsvg').innerHTML = ICON.dots;
 
-const SCREEN_W = 1000;
-const PANEL_X = SCREEN_W - 300 - 120;
-$('panel').style.left = PANEL_X + 'px';
-// switch centers inside the screen
-const SW = i => ({ x: PANEL_X + 8 + 300 - 16 - 18 - 16 + 16, y: 40 + 8 + 28 + 6 + 24 + i * 48 });
-const MB = { x: SCREEN_W - 16 - 115 - 18 - 13, y: 16 };
-
-// ---- timeline ----
-document.querySelector('#fw .grid').innerHTML = ['Desktop','Documents','Downloads','Movies','Music','Pictures','Projects','Public'].map(n => `<div class="f"><i></i>${n}</div>`).join('');
-const T = { open: 1.5, s0: 2.8, close1: 4.5, dock: 5.7, wclose: 8.0, dock2: 9.4, cmdq: 11.6, open2: 13.0, s1: 14.2, s2: 15.8, s3: 17.8, close2: 19.4, end: 20.8 };
-window.TOTAL = 26.4;
+// ---------- geometry (screen space: 1000 × 625) ----------
+const K = 1.412, MAC = { x: 240 + 14, y: 96 + 14 }, C = { x: 960, y: 540 };
 const sr = $('screen').getBoundingClientRect();
-const fr = document.querySelector('#a-finder').getBoundingClientRect();
-const FINDER = { x: (fr.left - sr.left) / 1.492 + 30, y: (fr.top - sr.top) / 1.492 + 30 };
-const WCLOSE = { x: 330 + 22, y: 46 + 22 };
+const local = el => { const r = el.getBoundingClientRect(); return { x: (r.left - sr.left) / K, y: (r.top - sr.top) / K, w: r.width / K, h: r.height / K }; };
+const mbr = local($('mbicon')), fr = local($('a-finder')), pr = local($('panel'));
+const MB = { x: mbr.x + mbr.w / 2, y: mbr.y + mbr.h / 2 };
+const FINDER = { x: fr.x + fr.w / 2, y: fr.y + fr.h / 2 };
+const SW = i => ({ x: pr.x + 8 + 300 - 10 - 16, y: pr.y + 8 + 28 + 6 + 24 + i * 48 });
+const lr = local($('fw').querySelector('.lights i'));
+const WCLOSE = { x: lr.x + lr.w / 2, y: lr.y + lr.h / 2 };
+
+// camera shots: [focusX, focusY, zoom]
+const SHOT = {
+  wide: [500, 312, 1], room: [500, 318, 1.08], panel: [pr.x + 150, pr.y + 150, 1.6],
+  dock: [470, 330, 1.1], win: [500, 300, 1.06],
+};
+
+// ---------- timeline ----------
+const T = {
+  rise: 1.7, open: 3.1, s0: 4.2, toDock: 4.6, dot0: 5.25, close1: 6.2,
+  click1: 7.4, wclose: 9.4, dot1: 10.05, click2: 11.4, cmdq: 13.2, dot2: 13.75,
+  open2: 15.2, s1: 16.3, dots: 17.35, s2: 18.9, dockAway: 19.8, s3: 21.4, dockBack: 22.2, close2: 23.3, end: 24.4,
+};
+window.TOTAL = 30;
+
+// camera keyframes: [time, shot]
+const CAM = [
+  [0, 'wide'], [T.rise + .6, 'wide'], [T.open - .5, 'panel'], [T.s0 + .3, 'panel'], [T.dot0 - .15, 'dock'], [T.close1 + .2, 'dock'],
+  [T.click1 - .4, 'win'], [T.wclose - .1, 'win'], [T.dot1 - .1, 'dock'], [T.click2 - .7, 'dock'], [T.click2 + .3, 'win'], [T.cmdq + .25, 'win'],
+  [T.dot2 - .05, 'dock'], [T.open2 - .8, 'dock'], [T.open2 - .1, 'panel'], [T.s1 + .3, 'panel'], [T.dots - .15, 'dock'], [T.s2 - .9, 'dock'],
+  [T.s2 - .2, 'panel'], [T.s2 + .25, 'panel'], [T.dockAway - .1, 'room'], [T.s3 - .8, 'room'], [T.s3 - .15, 'panel'], [T.s3 + .25, 'panel'],
+  [T.dockBack - .05, 'room'], [99, 'room'],
+];
+function camAt(t) {
+  let k = 0; while (k < CAM.length - 2 && t > CAM[k + 1][0]) k++;
+  const [t0, a] = CAM[k], [t1, b] = CAM[k + 1];
+  const u = ease(seg(t, t0, t1)); const A = SHOT[a], B = SHOT[b];
+  // zoom in log space feels even
+  const z = Math.exp(lerp(Math.log(A[2]), Math.log(B[2]), u));
+  return { fx: lerp(A[0], B[0], u), fy: lerp(A[1], B[1], u), z };
+}
+
+const CAPS = [
+  [T.s0 - .3, '01', 'Quit Finder. <i>Its dot is gone.</i>'],
+  [T.click1 - .5, '02', 'Need it? Click it. <i>Close it, it quits.</i>'],
+  [T.click2 + .4, '03', 'Or just press <i>⌘Q.</i>'],
+  [T.s1 - .4, '04', 'Hide <i>every</i> dot at once.'],
+  [T.s2 - .4, '05', 'Hide the Dock <i>entirely.</i>'],
+  [T.s3 - .4, '06', 'Switch it off. <i>It’s back.</i>'],
+];
 
 function swState(i, on) {
   const sw = $('sw' + i), ti = $('ti' + i);
-  sw.style.background = on > .5 ? '#0A7CFF' : 'rgba(0,0,0,.12)';
+  sw.style.background = on > .5 ? '#0A7CFF' : 'rgba(0,0,0,.13)';
   sw.firstChild.style.left = lerp(1, 15, on) + 'px';
   ti.style.background = on > .5 ? 'linear-gradient(#2E95FF,#0A6CE8)' : 'rgba(0,0,0,.08)';
   ti.style.color = on > .5 ? '#fff' : 'rgba(0,0,0,.5)';
@@ -189,96 +297,111 @@ function swState(i, on) {
 const dotStyle = (sel, v) => { for (const d of document.querySelectorAll(sel)) { d.style.transform = `scale(${v})`; d.style.opacity = v; } };
 
 window.render = function (t) {
-  const ip = eo(seg(t, 0, .7));
-  $('head').style.opacity = ip; $('head').style.transform = `translateY(${lerp(14, 0, ip)}px)`;
-  $('mac').style.opacity = ip; $('mac').style.transform = `translateY(${lerp(30, 0, ip)}px)`;
+  // title → Mac
+  const tOut = ease(seg(t, T.rise - .5, T.rise + .3));
+  $('title').style.opacity = clamp(eo(seg(t, 0, .5)) - tOut);
+  $('title').style.transform = `translateY(${lerp(16, 0, eo(seg(t, 0, .6))) - tOut * 40}px)`;
+  const rise = ease(seg(t, T.rise - .3, T.rise + .7));
+
+  // camera
+  const c = camAt(t);
+  const P = { x: MAC.x + c.fx * K, y: MAC.y + c.fy * K };
+  const tx = C.x - c.z * P.x, ty = C.y - c.z * P.y + (1 - rise) * 260;
+  $('cam').style.transform = `translate(${tx}px, ${ty}px) scale(${c.z})`;
+  $('cam').style.opacity = rise;
 
   // panel: open twice
-  const panelVis = (o, c) => t < o ? 0 : t < c ? clamp(back(seg(t, o, o + .32))) : 1 - seg(t, c, c + .2);
-  const pv = Math.max(panelVis(T.open, T.close1), panelVis(T.open2, T.close2));
-  const pa = (t >= T.open && t < T.close1 + .2) || (t >= T.open2 && t < T.close2 + .2);
-  $('panel').style.opacity = pa ? clamp(pv * 1.4) : 0;
-  $('panel').style.transform = `scale(${lerp(.94, 1, clamp(pv))}) translateY(${lerp(-6, 0, clamp(pv))}px)`;
-  $('mbicon').style.background = pa && pv > .3 ? 'rgba(0,0,0,.12)' : 'transparent';
+  const pv = (o, cl) => t < o ? 0 : t < cl ? clamp(back(seg(t, o, o + .3))) : 1 - seg(t, cl, cl + .18);
+  const v = Math.max(pv(T.open, T.close1), pv(T.open2, T.close2));
+  const act = (t >= T.open && t < T.close1 + .18) || (t >= T.open2 && t < T.close2 + .18);
+  $('panel').style.opacity = act ? clamp(v * 1.5) : 0;
+  $('panel').style.transform = `scale(${lerp(.95, 1, clamp(v))}) translateY(${lerp(-5, 0, clamp(v))}px)`;
+  $('mbicon').style.background = act && v > .3 ? 'rgba(0,0,0,.14)' : 'transparent';
 
   // switches
-  const on = [eo(seg(t, T.s0, T.s0 + .18)), eo(seg(t, T.s1, T.s1 + .18)), eo(seg(t, T.s2, T.s2 + .18)) * (1 - eo(seg(t, T.s3, T.s3 + .18)))];
-  on.forEach((v, i) => swState(i, v));
-  const n = on.filter(v => v > .5).length;
+  const on = [eo(seg(t, T.s0, T.s0 + .16)), eo(seg(t, T.s1, T.s1 + .16)), eo(seg(t, T.s2, T.s2 + .16)) * (1 - eo(seg(t, T.s3, T.s3 + .16)))];
+  on.forEach((x, i) => swState(i, x));
+  const n = on.filter(x => x > .5).length;
   $('badge').textContent = n ? n + ' on' : 'Default';
   $('badge').style.background = n ? 'linear-gradient(#2E95FF,#0A6CE8)' : 'rgba(0,0,0,.07)';
   $('badge').style.color = n ? '#fff' : 'rgba(0,0,0,.5)';
   $('s0').textContent = on[0] > .5 ? ROWS[0][3] : ROWS[0][2];
 
-  // Finder running state over time: quit → open from Dock → close window (quits) → open again → ⌘Q
-  const up = (c) => eo(seg(t, c + .15, c + .35)), down = (c) => eo(seg(t, c + .3, c + .6));
-  const finderDot = t < T.dock ? 1 - down(T.s0 - .05) : t < T.wclose ? up(T.dock) : t < T.dock2 ? 1 - down(T.wclose + .05) : t < T.cmdq ? up(T.dock2) : 1 - down(T.cmdq - .1);
-  dotStyle('#a-finder .dot, #z-finder .dot', finderDot);
-  const running = t < T.s0 + .3 || (t >= T.dock + .2 && t < T.wclose + .4) || (t >= T.dock2 + .2 && t < T.cmdq + .3);
-  $('desk').style.opacity = finderDot;
+  // Finder: quit → open from Dock → close window (quits) → open → ⌘Q
+  const up = x => eo(seg(t, x + .12, x + .32)), down = x => eo(seg(t, x, x + .28));
+  const fdot = t < T.click1 ? 1 - down(T.dot0) : t < T.wclose ? up(T.click1) : t < T.click2 ? 1 - down(T.dot1) : t < T.cmdq ? up(T.click2) : 1 - down(T.dot2);
+  dotStyle('#a-finder .dot', fdot);
+  $('desk').style.opacity = fdot;
+  const running = fdot > .5;
   $('front').textContent = running ? 'Finder' : 'Dotless';
+  const win = (o, cl) => t < o + .5 ? 0 : t < cl ? clamp(back(seg(t, o + .5, o + .95))) : 1 - eo(seg(t, cl + .05, cl + .3));
+  const wv = Math.max(win(T.click1, T.wclose), win(T.click2, T.cmdq));
+  const wa = (t >= T.click1 + .5 && t < T.wclose + .3) || (t >= T.click2 + .5 && t < T.cmdq + .3);
+  $('fw').style.opacity = wa ? clamp(wv * 1.6) : 0;
+  $('fw').style.transform = `scale(${lerp(.8, 1, clamp(wv))}) translateY(${lerp(40, 0, clamp(wv))}px)`;
+  const pressed = [T.click1, T.click2].some(x => t > x - .05 && t < x + .18);
+  document.querySelector('#a-finder .ic').style.filter = pressed ? 'brightness(.72)' : 'none';
+  let bo = 0; for (const x of [T.click1, T.click2]) { const d = t - x - .05; if (d > 0 && d < .7) bo = Math.abs(Math.sin(d / .7 * Math.PI * 1.5)) * (1 - d / .7) * 14; }
+  document.querySelector('#a-finder .ic').style.transform = `translateY(${-bo}px)`;
 
-  // Finder window: opens from the Dock twice; closed by the red button, then by ⌘Q
-  const win = (o, c) => t < o + .55 ? 0 : t < c ? clamp(back(seg(t, o + .55, o + 1.0))) : 1 - seg(t, c + .05, c + .3);
-  const wv = Math.max(win(T.dock, T.wclose), win(T.dock2, T.cmdq));
-  const wa = (t >= T.dock + .55 && t < T.wclose + .3) || (t >= T.dock2 + .55 && t < T.cmdq + .3);
-  $('fw').style.opacity = wa ? clamp(wv * 1.5) : 0;
-  $('fw').style.transform = `scale(${lerp(.82, 1, clamp(wv))}) translateY(${lerp(30, 0, clamp(wv))}px)`;
-  // ⌘Q keycaps
-  const kin = back(seg(t, T.cmdq - .7, T.cmdq - .4)), kout = seg(t, T.cmdq + .5, T.cmdq + .8);
-  $('keys').style.opacity = clamp(seg(t, T.cmdq - .7, T.cmdq - .55)) * (1 - kout);
-  const kp = t > T.cmdq - .08 && t < T.cmdq + .12;
-  $('keys').style.transform = `translateX(-50%) scale(${lerp(.85, 1, clamp(kin))})`;
-  [...$('keys').children].forEach(k => { k.style.transform = kp ? 'translateY(5px)' : 'none'; k.style.boxShadow = kp ? '0 0 0 1px rgba(0,0,0,.08), 0 1px 0 rgba(30,20,70,.18), 0 10px 20px -10px rgba(30,20,70,.4)' : ''; });
+  // other dots, Dock away and back
+  ['web', 'mail', 'music', 'term'].forEach((id, k) => dotStyle(`#a-${id} .dot`, 1 - eo(seg(t, T.dots + k * .08, T.dots + .25 + k * .08))));
+  const dk = ease(seg(t, T.dockAway, T.dockAway + .5)) - ease(seg(t, T.dockBack, T.dockBack + .55));
+  $('dock').style.transform = `translateX(-50%) translateY(${dk * 90}px)`;
 
-  // Dock icon press feedback
-  const pressed = [T.dock, T.dock2].some(c => t > c - .05 && t < c + .2);
-  document.querySelector('#a-finder .ic').style.filter = pressed ? 'brightness(.75)' : 'none';
+  // ⌘Q keys (screen overlay)
+  const kin = back(seg(t, T.cmdq - .75, T.cmdq - .4)), kout = seg(t, T.cmdq + .45, T.cmdq + .75);
+  $('keys').style.opacity = clamp(seg(t, T.cmdq - .75, T.cmdq - .6)) * (1 - kout);
+  $('keys').style.transform = `translateY(${(1 - clamp(kin)) * 30}px)`;
+  const kp = t > T.cmdq - .08 && t < T.cmdq + .14;
+  [...$('keys').children].forEach(k => { k.style.transform = kp ? 'translateY(8px)' : 'none'; k.style.boxShadow = kp ? '0 0 0 1px rgba(0,0,0,.08), 0 2px 0 #d9d4cc, 0 14px 30px -16px rgba(40,30,20,.5)' : ''; });
 
-  // all dots
-  ['web', 'music', 'term'].forEach((id, k) => dotStyle(`#a-${id} .dot, #z-${id} .dot`, 1 - eo(seg(t, T.s1 + .25 + k * .07, T.s1 + .5 + k * .07))));
-
-  // zoom card: from before step 1 until before step 3
-  const zi = back(seg(t, T.s0 - .9, T.s0 - .5)), zo = seg(t, T.s2 - .35, T.s2 - .05);
-  $('zoom').style.opacity = clamp(seg(t, T.s0 - .9, T.s0 - .7)) * (1 - zo);
-  $('zoom').style.transform = `scale(${lerp(.9, 1, clamp(zi)) * lerp(1, .95, zo)})`;
-    // dock slides away
-  const dk = ease(seg(t, T.s2 + .25, T.s2 + .75)) - ease(seg(t, T.s3 + .25, T.s3 + .8));
-  $('dock').style.transform = `translateX(-50%) translateY(${dk * 120}px)`;
-
-  // cursor path
-  const DESK = { x: 330, y: 330 };
-  const NEARWIN = { x: 620, y: 250 };
-  const P = [ [0, { x: 560, y: 380 }], [T.open - .5, { x: 560, y: 380 }], [T.open - .05, MB], [T.s0 - .45, MB], [T.s0 - .05, SW(0)],
-    [T.close1 - .55, SW(0)], [T.close1 - .05, DESK], [T.dock - .6, DESK], [T.dock - .05, FINDER], [T.wclose - .8, FINDER], [T.wclose - .05, WCLOSE],
-    [T.dock2 - .7, WCLOSE], [T.dock2 - .05, FINDER], [T.dock2 + .9, FINDER], [T.cmdq - .6, NEARWIN], [T.open2 - .6, NEARWIN], [T.open2 - .05, MB],
-    [T.s1 - .5, MB], [T.s1 - .05, SW(1)], [T.s2 - .5, SW(1)], [T.s2 - .05, SW(2)], [T.close2 - .5, SW(2)], [T.close2 - .05, DESK], [99, DESK] ];
-  let k = 0; while (k < P.length - 2 && t > P[k + 1][0]) k++;
-  const a = ease(seg(t, P[k][0], P[k + 1][0]));
-  const cx = lerp(P[k][1].x, P[k + 1][1].x, a), cy = lerp(P[k][1].y, P[k + 1][1].y, a);
-  const clicks = [T.open, T.s0, T.close1, T.dock, T.wclose, T.dock2, T.open2, T.s1, T.s2, T.s3, T.close2];
+  // cursor path (screen space)
+  const REST = { x: 470, y: 430 };
+  const P2 = [ [0, REST], [T.open - .7, REST], [T.open - .05, MB], [T.s0 - .45, MB], [T.s0 - .04, SW(0)],
+    [T.close1 - .5, SW(0)], [T.close1 - .04, { x: 420, y: 250 }], [T.click1 - .7, { x: 420, y: 250 }], [T.click1 - .04, FINDER],
+    [T.wclose - .7, { x: 330, y: 140 }], [T.wclose - .04, WCLOSE], [T.click2 - .7, { x: 330, y: 300 }], [T.click2 - .04, FINDER],
+    [T.click2 + .9, FINDER], [T.cmdq - .6, { x: 560, y: 220 }], [T.open2 - .7, { x: 560, y: 220 }], [T.open2 - .04, MB],
+    [T.s1 - .45, MB], [T.s1 - .04, SW(1)], [T.s2 - .5, SW(1)], [T.s2 - .04, SW(2)], [T.s3 - .5, SW(2)], [T.s3 - .04, SW(2)],
+    [T.close2 - .45, SW(2)], [T.close2 - .04, { x: 420, y: 300 }], [99, { x: 420, y: 300 }] ];
+  let k = 0; while (k < P2.length - 2 && t > P2[k + 1][0]) k++;
+  const a = ease(seg(t, P2[k][0], P2[k + 1][0]));
+  const cx = lerp(P2[k][1].x, P2[k + 1][1].x, a), cy = lerp(P2[k][1].y, P2[k + 1][1].y, a);
+  const clicks = [T.open, T.s0, T.close1, T.click1, T.wclose, T.click2, T.open2, T.s1, T.s2, T.s3, T.close2];
   let press = 0, rip = null;
-  for (const c of clicks) { const d = t - c; if (d > -.06 && d < .1) press = 1; if (d >= 0 && d < .45) rip = d / .45; }
-  $('cursor').style.transform = `translate(${cx - 5}px, ${cy - 3}px) scale(${press ? .86 : 1})`;
-  $('cursor').style.opacity = ip;
+  for (const x of clicks) { const d = t - x; if (d > -.06 && d < .1) press = 1; if (d >= 0 && d < .45) rip = d / .45; }
+  const cs = 1 / Math.max(1, c.z * .82);   // keep the pointer a sane size when zoomed
+  $('cursor').style.transform = `translate(${cx - 3.5 * cs}px, ${cy - 2 * cs}px) scale(${cs * (press ? .86 : 1)})`;
   const r = $('ripple');
-  if (rip !== null) { r.style.opacity = (1 - rip) * .9; r.style.left = cx + 'px'; r.style.top = cy + 'px'; r.style.transform = `scale(${lerp(.4, 1.5, eo(rip))})`; } else r.style.opacity = 0;
+  if (rip !== null) { const s = lerp(.3, 1.4, eo(rip)) * cs; r.style.opacity = (1 - rip); r.style.transform = `translate(${cx - 13 * s}px, ${cy - 13 * s}px) scale(${s})`; } else r.style.opacity = 0;
 
-  // step label
-  const steps = [[T.s0, '01', 'Quit Finder'], [T.dock, '02', 'Open it from the Dock'], [T.dock2 + 1.2, '03', 'Or quit with ⌘Q'], [T.s1, '04', 'Hide all dots'], [T.s2, '05', 'Hide the Dock'], [T.s3, '06', 'And bring it back']];
-  let st = null; for (const s of steps) if (t >= s[0] - .4) st = s;
-  $('step').innerHTML = st ? `<b>${st[1]}</b> / 06 &nbsp; ${st[2]}` : '';
+  // caption
+  let cur = null, next = null;
+  for (let i = 0; i < CAPS.length; i++) if (t >= CAPS[i][0]) { cur = i; next = CAPS[i + 1]; }
+  const capEnd = T.end - .2;
+  if (cur === null || t > capEnd + .3) $('cap').style.opacity = 0;
+  else {
+    const since = t - CAPS[cur][0], until = (next ? next[0] : capEnd) - t;
+    const fin = eo(clamp(since / .35)), fout = next ? 1 : clamp(until / .3);
+    $('capn').innerHTML = `<b>${CAPS[cur][1]}</b> / 06`;
+    $('capt').innerHTML = CAPS[cur][2];
+    $('cap').style.opacity = cur === 0 ? fin * fout : fout;
+    $('capt').style.opacity = fin;
+    $('capt').style.transform = `translateY(${(1 - fin) * 10}px)`;
+  }
 
   // end card
   const o = seg(t, T.end, T.end + .55);
   $('end').style.opacity = o;
-  [...$('end').children].forEach((c, i) => { const q = eo(seg(t, T.end + .15 + i * .09, T.end + .85 + i * .09)); c.style.opacity = q; c.style.transform = `translateY(${lerp(14, 0, q)}px)`; });
+  [...$('end').children].forEach((el, i) => { const q = eo(seg(t, T.end + .15 + i * .08, T.end + .85 + i * .08)); el.style.opacity = q; el.style.transform = `translateY(${lerp(16, 0, q)}px)`; });
   return true;
 };
 
 (async () => {
-  await Promise.all(['400 84px "Instrument Serif"', 'italic 400 84px "Instrument Serif"', '400 20px Geist', '400 14px "Geist Mono"'].map(f => document.fonts.load(f).catch(() => {})));
+  await Promise.all(['400 168px "Instrument Serif"', 'italic 400 168px "Instrument Serif"', '400 20px Geist', '400 20px "Geist Mono"'].map(f => document.fonts.load(f).catch(() => {})));
   await document.fonts.ready;
+  await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  const wp = new Image(); wp.src = 'wallpaper.png'; await new Promise(r => { wp.onload = wp.onerror = r; });
   render(0); window.READY = true;
 })();
 </script>
