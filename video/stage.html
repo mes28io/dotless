@@ -30,13 +30,13 @@
   #desk .di { width: 62px; text-align: center; font-size: 9px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); font-weight: 500; }
   #desk .di svg, #desk .di .fi { display: block; width: 44px; height: 44px; margin: 0 auto 4px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
 
-  #dock { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); height: 58px; padding: 0 7px; border-radius: 18px; z-index: 30;
+  #dock { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); height: 60px; padding: 0 8px; border-radius: 19px; z-index: 30;
     background: rgba(255,255,255,.26); backdrop-filter: blur(26px) saturate(1.7);
     box-shadow: inset 0 0 0 .6px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.5), 0 8px 24px rgba(20,10,60,.22); display: flex; align-items: center; gap: 7px; }
-  .tile { position: relative; width: 46px; height: 46px; }
-  .tile .ic { width: 46px; height: 46px; border-radius: 11px; overflow: hidden; box-shadow: 0 2px 6px rgba(0,0,0,.22); }
-  .tile .ic svg { width: 100%; height: 100%; display: block; }
-  .tile .dot { position: absolute; left: 50%; bottom: -6.5px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: rgba(15,15,25,.8); }
+  .tile { position: relative; width: 54px; height: 54px; margin: 0 -2px; }
+  .tile .ic { width: 54px; height: 54px; }
+  .tile .ic img { width: 100%; height: 100%; display: block; }
+  .tile .dot { position: absolute; left: 50%; bottom: -3px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 3px; background: rgba(15,15,25,.8); }
   .sep { width: 1px; height: 38px; background: rgba(0,0,0,.16); margin: 0 1px; }
 
   /* Finder window */
@@ -174,7 +174,7 @@ const APPS = [
   { id: 'trash', dot: 0, svg: `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#E9E9EE"/><path d="M17 20h26l-2.5 28h-21z" fill="#fff" stroke="#B7B7C0" stroke-width="2"/><path d="M14 20h32" stroke="#9C9CA6" stroke-width="3" stroke-linecap="round"/></svg>` },
 ];
 $('dock').innerHTML = APPS.map(a => a.id === 'sep' ? '<div class="sep"></div>' :
-  `<div class="tile" id="a-${a.id}"><div class="ic">${a.svg}</div>${a.dot ? '<div class="dot"></div>' : ''}</div>`).join('');
+  `<div class="tile" id="a-${a.id}"><div class="ic"><img src="icons/app-${a.id}.png"></div>${a.dot ? '<div class="dot"></div>' : ''}</div>`).join('');
 
 const GL = {
   desktop: '<rect x="22" y="23" width="20" height="13" rx="1.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M28 40h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
