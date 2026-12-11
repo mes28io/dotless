@@ -4,19 +4,22 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=block">
 <style>
   :root { --accent: #0A7CFF; --paper: #F4F1EC; --ink: #1A1816; --ink2: #5E5850; --ink3: #9C958C; --hair: rgba(26,24,22,.14); }
-  html, body { margin: 0; width: 1080px; height: 1080px; overflow: hidden; background: var(--paper); }
+  html, body { margin: 0; width: 1920px; height: 1200px; overflow: hidden; background: var(--paper); }
   body { font-family: "Geist", system-ui, sans-serif; -webkit-font-smoothing: antialiased; color: var(--ink); }
-  .mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); }
+  .mono { font-family: "Geist Mono", ui-monospace, monospace; font-size: 18px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink3); }
   .serif { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; }
-  #tl { position: absolute; left: 72px; top: 66px; } #tl b { color: var(--ink); font-weight: 500; }
-  #head { position: absolute; left: 70px; top: 104px; font-size: 84px; line-height: .98; letter-spacing: -1.8px; }
+  #tl { position: absolute; left: 200px; top: 52px; } #tl b { color: var(--ink); font-weight: 500; }
+  #head { position: absolute; left: 197px; top: 82px; font-size: 88px; line-height: 1; letter-spacing: -1.8px; white-space: nowrap; }
   #head i { color: var(--accent); }
-  #step { position: absolute; right: 72px; top: 66px; text-align: right; }
+  #step { position: absolute; right: 200px; top: 52px; text-align: right; }
   #step b { color: var(--ink); font-weight: 500; }
 
   /* the "screen" */
-  #screen { position: absolute; left: 72px; top: 330px; width: 936px; height: 640px; border-radius: 22px; overflow: hidden;
-    box-shadow: 0 0 0 1px rgba(26,24,22,.08), 0 50px 90px -40px rgba(40,30,20,.45); }
+  #mac { position: absolute; left: 200px; top: 205px; width: 1520px; height: 961px; box-sizing: border-box; padding: 14px; border-radius: 36px; background: #0e0e10;
+    box-shadow: inset 0 0 0 1.5px #2a2a2e, 0 0 0 1px rgba(26,24,22,.1), 0 60px 110px -50px rgba(40,30,20,.55); }
+  #glass { position: relative; width: 1492px; height: 933px; border-radius: 22px; overflow: hidden; }
+  #screen { position: absolute; left: 0; top: 0; width: 1000px; height: 625px; transform: scale(1.492); transform-origin: 0 0; overflow: hidden; }
+  #notch { position: absolute; left: 50%; top: 0; width: 124px; height: 22px; margin-left: -62px; background: #0e0e10; border-radius: 0 0 10px 10px; z-index: 50; }
   #wall { position: absolute; inset: 0; background:
       radial-gradient(120% 90% at 15% 10%, #FFD9B8 0%, rgba(255,217,184,0) 55%),
       radial-gradient(90% 80% at 90% 20%, #C9D8FF 0%, rgba(201,216,255,0) 60%),
@@ -65,25 +68,40 @@
   #zoom .app .dot { width: 9px; height: 9px; margin-left: -4.5px; bottom: -20px; border-radius: 5px; }
   #zoom .ic svg, .app .ic svg { width: 100%; height: 100%; display: block; }
   #zoom .lbl { position: absolute; left: 30px; top: -30px; font-family: "Geist Mono", monospace; font-size: 12px; letter-spacing: .14em; color: rgba(40,28,90,.62); text-transform: uppercase; }
+  #fw { position: absolute; left: 330px; top: 46px; width: 470px; height: 238px; border-radius: 14px; background: #fff; overflow: hidden; z-index: 5;
+    box-shadow: 0 0 0 .5px rgba(0,0,0,.25), 0 30px 70px -20px rgba(30,20,70,.45); transform-origin: 50% 100%; font-family: -apple-system, "SF Pro Text", system-ui, sans-serif; color: #1d1d1f; }
+  #fw .side { position: absolute; left: 0; top: 0; bottom: 0; width: 150px; background: rgba(236,234,244,.9); padding: 46px 12px 0; font-size: 12.5px; }
+  #fw .side div { height: 26px; display: flex; align-items: center; padding: 0 8px; border-radius: 6px; color: #333; }
+  #fw .side div.on { background: rgba(0,0,0,.08); font-weight: 500; }
+  #fw .side b { display: block; font-size: 10.5px; color: #999; font-weight: 600; margin: 6px 8px 4px; }
+  #fw .tl { position: absolute; left: 16px; top: 16px; display: flex; gap: 8px; } #fw .tl i { width: 12px; height: 12px; border-radius: 6px; }
+  #fw .main { position: absolute; left: 150px; right: 0; top: 0; bottom: 0; }
+  #fw .ttl { height: 44px; display: flex; align-items: center; padding: 0 18px; font-size: 14px; font-weight: 600; border-bottom: 1px solid #eee; }
+  #fw .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 8px; padding: 14px 14px; }
+  #fw .f { text-align: center; font-size: 11.5px; color: #333; } #fw .f i { display: block; width: 58px; height: 46px; margin: 0 auto 6px; border-radius: 6px; background: linear-gradient(#8FC0FF, #4A8CF2); }
+  #keys { position: absolute; left: 730px; top: 360px; transform: translateX(-50%); display: flex; gap: 14px; z-index: 90; }
+  #keys i { width: 92px; height: 92px; border-radius: 20px; background: rgba(255,255,255,.92); box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 6px 0 rgba(30,20,70,.18), 0 20px 40px -10px rgba(30,20,70,.4);
+    display: grid; place-items: center; font: 500 46px -apple-system, "SF Pro Display", system-ui, sans-serif; color: #1d1d1f; font-style: normal; }
   #cursor { position: absolute; left: 0; top: 0; width: 30px; height: 30px; z-index: 100; transform-origin: 5px 3px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
   #ripple { position: absolute; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 18px; border: 2px solid rgba(255,255,255,.9); z-index: 99; opacity: 0; }
 
   #end { position: absolute; inset: 0; background: var(--paper); opacity: 0; }
   #end > * { position: absolute; }
-  #end h1 { left: 68px; top: 300px; margin: 0; font-size: 150px; line-height: .92; letter-spacing: -4px; }
+  #end h1 { left: 196px; top: 270px; margin: 0; font-size: 196px; line-height: .92; letter-spacing: -4px; }
   #end h1 i { color: var(--accent); }
-  #end p { left: 72px; top: 600px; margin: 0; font-size: 26px; line-height: 1.4; color: var(--ink2); letter-spacing: -.2px; width: 820px; }
-  #end .cmd { left: 72px; top: 700px; font-family: "Geist Mono", monospace; font-size: 17.5px; color: var(--ink); padding: 22px 24px; border-radius: 14px;
+  #end p { left: 200px; top: 670px; margin: 0; font-size: 32px; line-height: 1.4; color: var(--ink2); letter-spacing: -.2px; width: 820px; }
+  #end .cmd { left: 200px; top: 800px; font-family: "Geist Mono", monospace; font-size: 25px; color: var(--ink); padding: 22px 24px; border-radius: 14px;
     box-shadow: inset 0 0 0 1.5px rgba(26,24,22,.18); background: rgba(255,255,255,.55); white-space: nowrap; letter-spacing: -.3px; }
   #end .cmd span { color: var(--ink3); margin-right: 12px; }
-  #end .f1 { left: 72px; top: 980px; } #end .f2 { right: 72px; top: 980px; } #end .f2 b { color: var(--ink); font-weight: 500; }
+  #end .f1 { left: 200px; top: 1110px; } #end .f2 { right: 200px; top: 1110px; } #end .f2 b { color: var(--ink); font-weight: 500; }
 </style></head>
 <body>
 <div id="tl" class="mono">Free Mac app &nbsp;—&nbsp; <b>Dotless</b></div>
 <div id="step" class="mono"></div>
-<div id="head" class="serif">That dot under Finder?<br><i>Gone.</i></div>
+<div id="head" class="serif">That dot under Finder? <i>Gone.</i></div>
 
-<div id="screen">
+<div id="mac"><div id="glass"><div id="screen">
+  <div id="notch"></div>
   <div id="wall"></div>
   <div id="bar"><svg width="14" height="16" viewBox="0 0 24 24"><path fill="#1b1b1f" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9 0 0-2.8-1.1-2.8-4zM13.9 4.9c.7-.9 1.2-2.1 1.1-3.3-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.2 1.1.1 2.3-.6 3-1.5z"/></svg>
     <span style="font-weight:700" id="front">Finder</span><span>File</span><span>Edit</span><span>View</span><span>Go</span>
@@ -91,10 +109,14 @@
   <div id="desk"><div class="di"><i style="background:linear-gradient(#7FB2FF,#3E7BF0)"></i>Projects</div><div class="di"><i style="background:linear-gradient(#FFFFFF,#E9E6F2)"></i>notes.md</div><div class="di"><i style="background:linear-gradient(#FFD27A,#F29B38)"></i>Screenshot</div></div>
   <div id="dock"></div>
   <div id="zoom"><div class="lbl">Your Dock, up close</div><div class="row" id="zrow"></div></div>
+  <div id="fw"><div class="side"><b>Favorites</b><div class="on">Home</div><div>Desktop</div><div>Documents</div><div>Downloads</div><div>Applications</div></div>
+    <div class="tl"><i style="background:#FF5F57"></i><i style="background:#FEBC2E"></i><i style="background:#28C840"></i></div>
+    <div class="main"><div class="ttl">Home</div><div class="grid">${''}</div></div></div>
   <div id="panel"></div>
+  <div id="keys"><i>⌘</i><i>Q</i></div>
   <div id="ripple"></div>
   <svg id="cursor" viewBox="0 0 40 40"><path d="M7 4 L7 31 L13.5 25 L18 35 L22.5 33 L18 23.5 L27 23.5 Z" fill="#111" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
-</div>
+</div></div></div>
 
 <div id="end"><h1 class="serif">Dotless.<br><i>Lose the dot.</i></h1>
   <p>Quit Finder, hide the dots, hide the Dock.<br>A tiny free menu bar app for macOS.</p>
@@ -141,7 +163,7 @@ $('panel').innerHTML = `<div class="hd">Dotless<div class="badge" id="badge"></d
   <div class="foot"><span>Run in background</span><span>Quit</span></div>`;
 $('mbsvg').innerHTML = ICON.dots;
 
-const SCREEN_W = 936;
+const SCREEN_W = 1000;
 const PANEL_X = SCREEN_W - 300 - 120;
 $('panel').style.left = PANEL_X + 'px';
 // switch centers inside the screen
@@ -149,31 +171,38 @@ const SW = i => ({ x: PANEL_X + 8 + 300 - 16 - 18 - 16 + 16, y: 40 + 8 + 28 + 6 
 const MB = { x: SCREEN_W - 16 - 115 - 18 - 13, y: 16 };
 
 // ---- timeline ----
-const T = { open: 1.4, s0: 2.6, s1: 4.4, s2: 6.0, close: 7.4, end: 8.6 };
-window.TOTAL = 12.4;
+document.querySelector('#fw .grid').innerHTML = ['Desktop','Documents','Downloads','Movies','Music','Pictures','Projects','Public'].map(n => `<div class="f"><i></i>${n}</div>`).join('');
+const T = { open: 1.5, s0: 2.8, close1: 4.5, dock: 5.7, wclose: 8.0, dock2: 9.4, cmdq: 11.6, open2: 13.0, s1: 14.2, s2: 15.8, s3: 17.8, close2: 19.4, end: 20.8 };
+window.TOTAL = 26.4;
+const sr = $('screen').getBoundingClientRect();
+const fr = document.querySelector('#a-finder').getBoundingClientRect();
+const FINDER = { x: (fr.left - sr.left) / 1.492 + 30, y: (fr.top - sr.top) / 1.492 + 30 };
+const WCLOSE = { x: 330 + 22, y: 46 + 22 };
 
 function swState(i, on) {
   const sw = $('sw' + i), ti = $('ti' + i);
-  sw.style.background = on > .5 ? '#0A7CFF' : `rgba(0,0,0,${.12})`;
+  sw.style.background = on > .5 ? '#0A7CFF' : 'rgba(0,0,0,.12)';
   sw.firstChild.style.left = lerp(1, 15, on) + 'px';
   ti.style.background = on > .5 ? 'linear-gradient(#2E95FF,#0A6CE8)' : 'rgba(0,0,0,.08)';
   ti.style.color = on > .5 ? '#fff' : 'rgba(0,0,0,.5)';
 }
+const dotStyle = (sel, v) => { for (const d of document.querySelectorAll(sel)) { d.style.transform = `scale(${v})`; d.style.opacity = v; } };
 
 window.render = function (t) {
   const ip = eo(seg(t, 0, .7));
   $('head').style.opacity = ip; $('head').style.transform = `translateY(${lerp(14, 0, ip)}px)`;
-  $('screen').style.opacity = ip; $('screen').style.transform = `translateY(${lerp(24, 0, ip)}px)`;
+  $('mac').style.opacity = ip; $('mac').style.transform = `translateY(${lerp(30, 0, ip)}px)`;
 
-  // panel open/close
-  const po = back(seg(t, T.open, T.open + .32)), pc = seg(t, T.close, T.close + .2);
-  const pv = t < T.close ? po : 1 - pc;
-  $('panel').style.opacity = clamp(t < T.close ? seg(t, T.open, T.open + .12) : 1 - pc);
+  // panel: open twice
+  const panelVis = (o, c) => t < o ? 0 : t < c ? clamp(back(seg(t, o, o + .32))) : 1 - seg(t, c, c + .2);
+  const pv = Math.max(panelVis(T.open, T.close1), panelVis(T.open2, T.close2));
+  const pa = (t >= T.open && t < T.close1 + .2) || (t >= T.open2 && t < T.close2 + .2);
+  $('panel').style.opacity = pa ? clamp(pv * 1.4) : 0;
   $('panel').style.transform = `scale(${lerp(.94, 1, clamp(pv))}) translateY(${lerp(-6, 0, clamp(pv))}px)`;
-  $('mbicon').style.background = t >= T.open && t < T.close + .1 ? 'rgba(0,0,0,.12)' : 'transparent';
+  $('mbicon').style.background = pa && pv > .3 ? 'rgba(0,0,0,.12)' : 'transparent';
 
   // switches
-  const on = [eo(seg(t, T.s0, T.s0 + .18)), eo(seg(t, T.s1, T.s1 + .18)), eo(seg(t, T.s2, T.s2 + .18))];
+  const on = [eo(seg(t, T.s0, T.s0 + .18)), eo(seg(t, T.s1, T.s1 + .18)), eo(seg(t, T.s2, T.s2 + .18)) * (1 - eo(seg(t, T.s3, T.s3 + .18)))];
   on.forEach((v, i) => swState(i, v));
   const n = on.filter(v => v > .5).length;
   $('badge').textContent = n ? n + ' on' : 'Default';
@@ -181,31 +210,53 @@ window.render = function (t) {
   $('badge').style.color = n ? '#fff' : 'rgba(0,0,0,.5)';
   $('s0').textContent = on[0] > .5 ? ROWS[0][3] : ROWS[0][2];
 
-  // effects: Finder quits → its dot pops away, desktop icons fade, menu bar title changes
-  const fq = seg(t, T.s0 + .25, T.s0 + .6);
-  for (const sel of ['#a-finder .dot', '#z-finder .dot']) { const d = document.querySelector(sel); d.style.transform = `scale(${1 - eo(fq)})`; d.style.opacity = 1 - fq; }
-  $('desk').style.opacity = 1 - eo(seg(t, T.s0 + .2, T.s0 + .55));
-  $('front').textContent = t < T.s0 + .3 ? 'Finder' : 'Dotless';
+  // Finder running state over time: quit → open from Dock → close window (quits) → open again → ⌘Q
+  const up = (c) => eo(seg(t, c + .15, c + .35)), down = (c) => eo(seg(t, c + .3, c + .6));
+  const finderDot = t < T.dock ? 1 - down(T.s0 - .05) : t < T.wclose ? up(T.dock) : t < T.dock2 ? 1 - down(T.wclose + .05) : t < T.cmdq ? up(T.dock2) : 1 - down(T.cmdq - .1);
+  dotStyle('#a-finder .dot, #z-finder .dot', finderDot);
+  const running = t < T.s0 + .3 || (t >= T.dock + .2 && t < T.wclose + .4) || (t >= T.dock2 + .2 && t < T.cmdq + .3);
+  $('desk').style.opacity = finderDot;
+  $('front').textContent = running ? 'Finder' : 'Dotless';
+
+  // Finder window: opens from the Dock twice; closed by the red button, then by ⌘Q
+  const win = (o, c) => t < o + .55 ? 0 : t < c ? clamp(back(seg(t, o + .55, o + 1.0))) : 1 - seg(t, c + .05, c + .3);
+  const wv = Math.max(win(T.dock, T.wclose), win(T.dock2, T.cmdq));
+  const wa = (t >= T.dock + .55 && t < T.wclose + .3) || (t >= T.dock2 + .55 && t < T.cmdq + .3);
+  $('fw').style.opacity = wa ? clamp(wv * 1.5) : 0;
+  $('fw').style.transform = `scale(${lerp(.82, 1, clamp(wv))}) translateY(${lerp(30, 0, clamp(wv))}px)`;
+  // ⌘Q keycaps
+  const kin = back(seg(t, T.cmdq - .7, T.cmdq - .4)), kout = seg(t, T.cmdq + .5, T.cmdq + .8);
+  $('keys').style.opacity = clamp(seg(t, T.cmdq - .7, T.cmdq - .55)) * (1 - kout);
+  const kp = t > T.cmdq - .08 && t < T.cmdq + .12;
+  $('keys').style.transform = `translateX(-50%) scale(${lerp(.85, 1, clamp(kin))})`;
+  [...$('keys').children].forEach(k => { k.style.transform = kp ? 'translateY(5px)' : 'none'; k.style.boxShadow = kp ? '0 0 0 1px rgba(0,0,0,.08), 0 1px 0 rgba(30,20,70,.18), 0 10px 20px -10px rgba(30,20,70,.4)' : ''; });
+
+  // Dock icon press feedback
+  const pressed = [T.dock, T.dock2].some(c => t > c - .05 && t < c + .2);
+  document.querySelector('#a-finder .ic').style.filter = pressed ? 'brightness(.75)' : 'none';
+
   // all dots
-  ['web', 'music', 'term'].forEach((id, k) => {
-    const q = seg(t, T.s1 + .25 + k * .07, T.s1 + .5 + k * .07);
-    for (const sel of [`#a-${id} .dot`, `#z-${id} .dot`]) { const d = document.querySelector(sel); if (!d) continue; d.style.transform = `scale(${1 - eo(q)})`; d.style.opacity = 1 - q; }
-  });
-  // zoom card: in before step 1, out before step 3
+  ['web', 'music', 'term'].forEach((id, k) => dotStyle(`#a-${id} .dot, #z-${id} .dot`, 1 - eo(seg(t, T.s1 + .25 + k * .07, T.s1 + .5 + k * .07))));
+
+  // zoom card: from before step 1 until before step 3
   const zi = back(seg(t, T.s0 - .9, T.s0 - .5)), zo = seg(t, T.s2 - .35, T.s2 - .05);
   $('zoom').style.opacity = clamp(seg(t, T.s0 - .9, T.s0 - .7)) * (1 - zo);
   $('zoom').style.transform = `scale(${lerp(.9, 1, clamp(zi)) * lerp(1, .95, zo)})`;
-  // dock slides away
-  const dk = ease(seg(t, T.s2 + .25, T.s2 + .75));
+    // dock slides away
+  const dk = ease(seg(t, T.s2 + .25, T.s2 + .75)) - ease(seg(t, T.s3 + .25, T.s3 + .8));
   $('dock').style.transform = `translateX(-50%) translateY(${dk * 120}px)`;
 
   // cursor path
-  const P = [ [0, { x: 560, y: 380 }], [T.open - .5, { x: 560, y: 380 }], [T.open - .05, MB], [T.s0 - .45, MB], [T.s0 - .05, SW(0)], [T.s1 - .5, SW(0)],
-    [T.s1 - .05, SW(1)], [T.s2 - .5, SW(1)], [T.s2 - .05, SW(2)], [T.close - .5, SW(2)], [T.close - .05, { x: 330, y: 300 }], [99, { x: 330, y: 300 }] ];
+  const DESK = { x: 330, y: 330 };
+  const NEARWIN = { x: 620, y: 250 };
+  const P = [ [0, { x: 560, y: 380 }], [T.open - .5, { x: 560, y: 380 }], [T.open - .05, MB], [T.s0 - .45, MB], [T.s0 - .05, SW(0)],
+    [T.close1 - .55, SW(0)], [T.close1 - .05, DESK], [T.dock - .6, DESK], [T.dock - .05, FINDER], [T.wclose - .8, FINDER], [T.wclose - .05, WCLOSE],
+    [T.dock2 - .7, WCLOSE], [T.dock2 - .05, FINDER], [T.dock2 + .9, FINDER], [T.cmdq - .6, NEARWIN], [T.open2 - .6, NEARWIN], [T.open2 - .05, MB],
+    [T.s1 - .5, MB], [T.s1 - .05, SW(1)], [T.s2 - .5, SW(1)], [T.s2 - .05, SW(2)], [T.close2 - .5, SW(2)], [T.close2 - .05, DESK], [99, DESK] ];
   let k = 0; while (k < P.length - 2 && t > P[k + 1][0]) k++;
   const a = ease(seg(t, P[k][0], P[k + 1][0]));
   const cx = lerp(P[k][1].x, P[k + 1][1].x, a), cy = lerp(P[k][1].y, P[k + 1][1].y, a);
-  const clicks = [T.open, T.s0, T.s1, T.s2, T.close];
+  const clicks = [T.open, T.s0, T.close1, T.dock, T.wclose, T.dock2, T.open2, T.s1, T.s2, T.s3, T.close2];
   let press = 0, rip = null;
   for (const c of clicks) { const d = t - c; if (d > -.06 && d < .1) press = 1; if (d >= 0 && d < .45) rip = d / .45; }
   $('cursor').style.transform = `translate(${cx - 5}px, ${cy - 3}px) scale(${press ? .86 : 1})`;
@@ -214,9 +265,9 @@ window.render = function (t) {
   if (rip !== null) { r.style.opacity = (1 - rip) * .9; r.style.left = cx + 'px'; r.style.top = cy + 'px'; r.style.transform = `scale(${lerp(.4, 1.5, eo(rip))})`; } else r.style.opacity = 0;
 
   // step label
-  const steps = [[T.s0, '01', 'Quit Finder'], [T.s1, '02', 'Hide all dots'], [T.s2, '03', 'Hide the Dock']];
+  const steps = [[T.s0, '01', 'Quit Finder'], [T.dock, '02', 'Open it from the Dock'], [T.dock2 + 1.2, '03', 'Or quit with ⌘Q'], [T.s1, '04', 'Hide all dots'], [T.s2, '05', 'Hide the Dock'], [T.s3, '06', 'And bring it back']];
   let st = null; for (const s of steps) if (t >= s[0] - .4) st = s;
-  $('step').innerHTML = st ? `<b>${st[1]}</b> / 03 &nbsp; ${st[2]}` : '';
+  $('step').innerHTML = st ? `<b>${st[1]}</b> / 06 &nbsp; ${st[2]}` : '';
 
   // end card
   const o = seg(t, T.end, T.end + .55);
