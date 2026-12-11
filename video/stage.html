@@ -133,7 +133,7 @@ const ICON = {
   dots: '<circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="1.4 2.6" stroke-linecap="round"/>',
   dock: '<rect x="3.5" y="5" width="17" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M7 15.5h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
 };
-const ROWS = [['face', 'Quit Finder', 'Also hides desktop icons', 'Reopen it from the Dock'], ['dots', 'Hide running dots', 'Under every app in the Dock'], ['dock', 'Hide the Dock', 'Until you switch it off']];
+const ROWS = [['face', 'Quit Finder', "Only Finder's dot. Opens in ~1s", 'Reopen it from the Dock'], ['dots', 'Hide all dots', 'Every app in the Dock'], ['dock', 'Hide the Dock', 'Until you switch it off']];
 $('panel').innerHTML = `<div class="hd">Dotless<div class="badge" id="badge"></div></div>
   <div class="card">${ROWS.map((r, i) => `<div class="row"><div class="ti" id="ti${i}"><svg viewBox="0 0 24 24">${ICON[r[0]]}</svg></div>
     <div><div class="t">${r[1]}</div><div class="s" id="s${i}">${r[2]}</div></div><div class="sw" id="sw${i}"><i></i></div></div>`).join('')}</div>
@@ -214,7 +214,7 @@ window.render = function (t) {
   if (rip !== null) { r.style.opacity = (1 - rip) * .9; r.style.left = cx + 'px'; r.style.top = cy + 'px'; r.style.transform = `scale(${lerp(.4, 1.5, eo(rip))})`; } else r.style.opacity = 0;
 
   // step label
-  const steps = [[T.s0, '01', 'Quit Finder'], [T.s1, '02', 'Hide running dots'], [T.s2, '03', 'Hide the Dock']];
+  const steps = [[T.s0, '01', 'Quit Finder'], [T.s1, '02', 'Hide all dots'], [T.s2, '03', 'Hide the Dock']];
   let st = null; for (const s of steps) if (t >= s[0] - .4) st = s;
   $('step').innerHTML = st ? `<b>${st[1]}</b> / 03 &nbsp; ${st[2]}` : '';
 
