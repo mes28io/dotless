@@ -28,7 +28,7 @@
 
   #desk { position: absolute; right: 18px; top: 40px; display: flex; flex-direction: column; gap: 14px; align-items: center; z-index: 2; }
   #desk .di { width: 62px; text-align: center; font-size: 9px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.45); font-weight: 500; }
-  #desk .di svg { display: block; width: 44px; height: 44px; margin: 0 auto 4px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
+  #desk .di svg, #desk .di .fi { display: block; width: 44px; height: 44px; margin: 0 auto 4px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.2)); }
 
   #dock { position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%); height: 58px; padding: 0 7px; border-radius: 18px; z-index: 30;
     background: rgba(255,255,255,.26); backdrop-filter: blur(26px) saturate(1.7);
@@ -46,7 +46,7 @@
     box-shadow: inset 0 0 0 .5px rgba(0,0,0,.07); padding: 34px 6px 0; box-sizing: border-box; }
   #fw .side b { display: block; font-size: 8.5px; color: #8d8c96; font-weight: 600; margin: 7px 8px 3px; }
   #fw .side div { height: 21px; display: flex; align-items: center; gap: 7px; padding: 0 8px; border-radius: 6px; font-size: 10.5px; color: #26252b; }
-  #fw .side div svg { width: 13px; height: 13px; flex: none; color: #2F7FF0; }
+  #fw .side div .sbi { width: 13px; height: 13px; flex: none; object-fit: contain; }
   #fw .side div.on { background: rgba(0,0,0,.075); font-weight: 600; }
   #fw .side div .tag { width: 8px; height: 8px; border-radius: 4px; margin: 0 2.5px; }
   #fw .lights { position: absolute; left: 18px; top: 18px; display: flex; gap: 7px; z-index: 2; }
@@ -61,12 +61,12 @@
   #fw .tb .grp span.on { background: #fff; box-shadow: 0 .5px 2px rgba(0,0,0,.18); color: #1d1d1f; }
   #fw .tb svg { width: 13px; height: 13px; }
   #fw .tb .btn { width: 28px; height: 24px; display: grid; place-items: center; border-radius: 12px; background: rgba(0,0,0,.045); }
-  #fw .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px 4px; padding: 10px 14px; }
+  #fw .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px 4px; padding: 6px 14px; }
   #fw .f { text-align: center; font-size: 9.5px; color: #26252b; }
-  #fw .f svg { display: block; width: 62px; height: 50px; margin: 0 auto 5px; filter: drop-shadow(0 1px 1px rgba(20,60,120,.18)); }
-  #fw .f.sel svg { background: rgba(0,0,0,.06); border-radius: 6px; } #fw .f.sel span { background: #2F7FF0; color: #fff; border-radius: 4px; padding: 1px 5px; }
+  #fw .f img { display: block; width: 60px; height: 60px; margin: 0 auto 1px; }
+  #fw .f.sel img { background: rgba(0,0,0,.06); border-radius: 6px; } #fw .f.sel span { background: #2F7FF0; color: #fff; border-radius: 4px; padding: 1px 5px; }
   #fw .path { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; border-top: 1px solid #efeff3; display: flex; align-items: center; gap: 5px; padding: 0 14px; font-size: 9px; color: #7d7c86; }
-  #fw .path svg { width: 10px; height: 10px; color: #2F7FF0; } #fw .path em { font-style: normal; color: #c0bfc7; }
+  #fw .path .sbi { width: 10px; height: 10px; object-fit: contain; } #fw .path em { font-style: normal; color: #c0bfc7; }
   #fw .path .r { margin-left: auto; }
 
   /* Dotless panel (mirrors the real one) */
@@ -205,8 +205,9 @@ const SI = {
   hd: '<rect x="2" y="4.5" width="12" height="7" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="11" cy="8" r=".9" fill="currentColor"/>',
   air: '<path d="M3 7a7 7 0 0 1 10 0M5 9.5a4 4 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="12" r="1.1" fill="currentColor"/>',
 };
-const si = k => `<svg viewBox="0 0 16 16">${SI[k]}</svg>`;
-$('desk').innerHTML = `<div class="di">${folder(GL.code)}Projects</div>
+const SBF = { air: 'airdrop', home: 'home', desk: 'desk', doc: 'doc', down: 'down', apps: 'apps', cloud: 'cloud', hd: 'hd' };
+const si = k => `<img class="sbi" src="icons/sb-${SBF[k]}.png">`;
+$('desk').innerHTML = `<div class="di"><img class="fi" src="icons/folder.png">Projects</div>
   <div class="di"><svg viewBox="0 0 44 44"><path d="M10 3h17l8 8v30H10z" fill="#fff"/><path d="M27 3v8h8" fill="#E4E4EA"/><g stroke="#C9C9D2" stroke-width="1.6"><path d="M15 20h15M15 25h15M15 30h10"/></g></svg>notes.md</div>
   <div class="di"><svg viewBox="0 0 44 44"><rect x="5" y="9" width="34" height="26" rx="2" fill="#fff"/><rect x="7.5" y="11.5" width="29" height="21" fill="#F6A77D"/><path d="M7.5 32.5 18 22l6 6 4-4 8.5 8.5z" fill="#6E4FC8"/></svg>Screenshot</div>`;
 
@@ -219,8 +220,8 @@ $('fw').innerHTML = `<div class="lights"><i style="background:#FF5F57"></i><i st
     <div class="tools"><div class="grp"><span class="on"><svg viewBox="0 0 16 16"><g fill="currentColor"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></g></svg></span><span><svg viewBox="0 0 16 16"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span><svg viewBox="0 0 16 16"><path d="M2 3h12v10H2zM6.5 3v10M10.5 3v10" fill="none" stroke="currentColor" stroke-width="1.4"/></svg></span></div>
       <div class="btn"><svg viewBox="0 0 16 16"><path d="M8 2v8M5 5l3-3 3 3M4 8H3v6h10V8h-1" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="btn"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m10.3 10.3 3.2 3.2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></div></div></div>
-    <div class="grid">${[['Applications','apps'],['Desktop','desktop'],['Documents','docs'],['Downloads','down'],['Movies','movies'],['Music','music'],['Pictures','pics'],['Projects','code'],['Public','pub']]
-      .map(([n, g], i) => `<div class="f${i === 7 ? ' sel' : ''}">${folder(GL[g])}<span>${n}</span></div>`).join('')}</div>
+    <div class="grid">${[['Applications','applications'],['Desktop','desktop'],['Documents','documents'],['Downloads','downloads'],['Movies','movies'],['Music','music'],['Pictures','pictures'],['Projects','folder'],['Public','public']]
+      .map(([n, g], i) => `<div class="f${i === 7 ? ' sel' : ''}"><img src="icons/${g}.png"><span>${n}</span></div>`).join('')}</div>
     <div class="path">${si('hd')}Macintosh HD<em>›</em>Users<em>›</em>mes<span class="r">9 items, 214.6 GB available</span></div></div>`;
 
 const ICON = {
